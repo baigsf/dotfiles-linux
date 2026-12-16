@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Micro update script: pulls latest repo changes, refreshes installed configs,
+# reloads Sway, and restarts QuickShell cleanly.
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
+LOCAL_BIN="$HOME/.local/bin"
+
+if [ -d "$REPO_DIR/.git" ]; then
+    echo "==> Pulling latest changes"
+    git -C "$REPO_DIR" pull --ff-only || true
+fi
+
+echo "==> Updating configs in $CONFIG_DIR"
+mkdir -p "$CONFIG_DIR/theme" "$LOCAL_BIN"
+
+for pair in \
+    "config/sway:sway" \
+    "config/quickshell:quickshell" \
+    "config/ghostty:ghostty" \
+    "config/defaults:defaults" \
+    "nvim:nvim" \
+    "themes:theme/themes"; do
+    src="$REPO_DIR/${pair%%:*}"
+    dst="$CONFIG_DIR/${pair##*:}"
+    rm -rf "$dst"
+    cp -R "$src" "$dst"
+done
+
+for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files; do
+    install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
+done
+
+# Update QuickShell greeter only if installed and changed
+if [ -d /etc/greetd/quickshell ]; then
+    if ! cmp -s "$REPO_DIR/config/greeter/shell.qml" /etc/greetd/quickshell/shell.qml || \
+       ! cmp -s "$REPO_DIR/config/greeter/sway-greeter.conf" /etc/greetd/sway-greeter.conf; then
+        echo "==> Updating QuickShell greeter in /etc/greetd"
+        sudo install -m 0644 "$REPO_DIR/config/greeter/shell.qml" /etc/greetd/quickshell/shell.qml
+        sudo install -m 0644 "$REPO_DIR/config/greeter/sway-greeter.conf" /etc/greetd/sway-greeter.conf
+        sudo restorecon -RF /etc/greetd 2>/dev/null || true
+    fi
+fi
+
+# Reload Sway if running
+if [ -n "${SWAYSOCK:-}" ] && command -v swaymsg >/dev/null 2>&1; then
+    echo "==> Reloading Sway"
+    swaymsg reload >/dev/null 2>&1 || true
+fi
+
+# Restart QuickShell cleanly
+if command -v quickshell >/dev/null 2>&1; then
+    echo "==> Restarting QuickShell"
+    pkill -x quickshell 2>/dev/null || true
+    sleep 0.3
+    nohup quickshell >/dev/null 2>&1 &
+    disown || true
+fi
+
+echo "==> Done!"
