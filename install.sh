@@ -1,0 +1,264 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# =============================================================================
+# Fedora Server -> Sway + QuickShell (Omarchy-inspired) Dotfiles Installer
+# =============================================================================
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
+LOCAL_BIN="$HOME/.local/bin"
+DEFAULT_THEME="monochrome"
+
+DOTFILES_ONLY=false
+NO_GREETD=false
+
+for arg in "$@"; do
+    case "$arg" in
+        --dotfiles-only) DOTFILES_ONLY=true ;;
+        --no-greetd)     NO_GREETD=true ;;
+        --theme=*)       DEFAULT_THEME="${arg#*=}" ;;
+        -h|--help)
+            cat <<EOF
+Usage: ./install.sh [OPTIONS]
+
+Options:
+  --dotfiles-only   Skip DNF package installation & systemd setup; only link dotfiles
+  --no-greetd       Do not install/enable greetd + QuickShell greeter (launch sway from TTY instead)
+  --theme=<name>    Initial theme to apply (default: monochrome)
+  -h, --help        Show this help
+EOF
+            exit 0
+            ;;
+        *)
+            echo "Unknown option: $arg" >&2
+            exit 1
+            ;;
+    esac
+done
+
+if [ "$(id -u)" -eq 0 ]; then
+    echo "Please run this script as your normal user (not root). It will call sudo when needed." >&2
+    exit 1
+fi
+
+log()  { printf '\n\033[1;37m==> %s\033[0m\n' "$*"; }
+warn() { printf '\033[1;33m[warn] %s\033[0m\n' "$*"; }
+
+# -----------------------------------------------------------------------------
+# 1. Install Fedora Packages (from minimal Fedora Server)
+# -----------------------------------------------------------------------------
+install_packages() {
+    if ! command -v dnf >/dev/null 2>&1; then
+        echo "Error: dnf not found. This installer targets Fedora Server." >&2
+        exit 1
+    fi
+
+    log "Enabling COPRs (QuickShell, Ghostty, Helium) and RPM Fusion (for mpv)"
+    sudo dnf install -y dnf-plugins-core || true
+    sudo dnf copr enable -y errornointernet/quickshell
+    sudo dnf copr enable -y scottames/ghostty
+    sudo dnf copr enable -y imput/helium
+    sudo dnf install -y \
+        "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
+        "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm" || true
+
+    log "Installing Sway, QuickShell, Wayland utilities, PipeWire, NetworkManager & Bluetooth"
+    local pkgs=(
+        # Sway & Wayland core
+        sway
+        swaybg
+        swaylock
+        swayidle
+        xdg-desktop-portal
+        xdg-desktop-portal-wlr
+        mesa-dri-drivers
+        mesa-vulkan-drivers
+        qt6-qtwayland
+
+        # QuickShell
+        quickshell
+
+        # Apps: Terminal, Editor, Browser, File Manager (Omarchy-style), Media
+        ghostty
+        neovim
+        helium-bin
+        nautilus
+        gvfs
+        gvfs-mtp
+        gvfs-smb
+        mpv
+        ffmpeg
+
+        # Wayland utilities
+        grim
+        slurp
+        wl-clipboard
+        libnotify
+        brightnessctl
+        playerctl
+        unzip
+        curl
+        git
+
+        # Audio (PipeWire)
+        pipewire
+        pipewire-pulseaudio
+        wireplumber
+        pipewire-utils
+
+        # Networking & Bluetooth
+        NetworkManager
+        NetworkManager-wifi
+        bluez
+        bluez-tools
+
+        # Base fonts
+        jetbrains-mono-fonts-all
+        google-noto-sans-fonts
+        dejavu-sans-mono-fonts
+    )
+
+    if [ "$NO_GREETD" = false ]; then
+        pkgs+=(greetd)
+    fi
+
+    sudo dnf install -y --skip-unavailable "${pkgs[@]}"
+}
+
+# -----------------------------------------------------------------------------
+# 2. Install JetBrainsMono Nerd Font (for crisp icons in bar & menus)
+# -----------------------------------------------------------------------------
+install_nerd_font() {
+    local font_dir="$HOME/.local/share/fonts/JetBrainsMonoNerdFont"
+    if [ -d "$font_dir" ] && [ -n "$(ls -A "$font_dir" 2>/dev/null)" ]; then
+        log "JetBrainsMono Nerd Font already installed"
+        return
+    fi
+
+    log "Installing JetBrainsMono Nerd Font"
+    mkdir -p "$font_dir"
+    local tmp_zip
+    tmp_zip="$(mktemp /tmp/jbmono-XXXXXX.zip)"
+    if curl -fsSL "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip" -o "$tmp_zip"; then
+        unzip -qo "$tmp_zip" -d "$font_dir"
+        rm -f "$tmp_zip"
+        fc-cache -fv >/dev/null 2>&1 || true
+    else
+        rm -f "$tmp_zip"
+        warn "Could not download JetBrainsMono Nerd Font (offline?). Falling back to system JetBrains Mono."
+    fi
+}
+
+# -----------------------------------------------------------------------------
+# 3. Enable System Services (NetworkManager, Bluetooth, greetd)
+# -----------------------------------------------------------------------------
+configure_services() {
+    log "Enabling NetworkManager and Bluetooth services"
+    sudo systemctl enable --now NetworkManager.service || true
+    sudo systemctl enable --now bluetooth.service || true
+
+    # Add user to video & input groups for brightness/input tools
+    sudo usermod -aG video,input "$USER" || true
+
+    if [ "$NO_GREETD" = false ] && command -v greetd >/dev/null 2>&1; then
+        log "Configuring greetd with QuickShell Greeter (hosted on minimal Sway)"
+        sudo mkdir -p /etc/greetd/quickshell
+        sudo install -m 0644 "$REPO_DIR/config/greeter/shell.qml" /etc/greetd/quickshell/shell.qml
+        sudo install -m 0644 "$REPO_DIR/config/greeter/sway-greeter.conf" /etc/greetd/sway-greeter.conf
+
+        # Pre-fill current user in greeter
+        printf '%s\n' "$USER" | sudo tee /etc/greetd/default-user >/dev/null
+        sudo chmod 0644 /etc/greetd/default-user
+
+        # Sync initial theme colors and allow user's `theme-set` to update them without sudo
+        sudo install -m 0644 "$REPO_DIR/themes/$DEFAULT_THEME/colors.json" /etc/greetd/theme-colors.json
+        sudo chown "$USER:greetd" /etc/greetd/theme-colors.json 2>/dev/null || sudo chown "$USER:$USER" /etc/greetd/theme-colors.json
+
+        sudo tee /etc/greetd/config.toml >/dev/null <<'EOF'
+[terminal]
+vt = 1
+
+[default_session]
+command = "sway --config /etc/greetd/sway-greeter.conf"
+user = "greetd"
+EOF
+        sudo systemctl enable greetd.service
+        sudo systemctl set-default graphical.target
+    fi
+}
+
+# -----------------------------------------------------------------------------
+# 4. Symlink Dotfiles (with automatic backup)
+# -----------------------------------------------------------------------------
+link_item() {
+    local src="$1"
+    local dst="$2"
+
+    mkdir -p "$(dirname "$dst")"
+
+    if [ -L "$dst" ]; then
+        rm -f "$dst"
+    elif [ -e "$dst" ]; then
+        local backup="${dst}.bak.$(date +%Y%m%d%H%M%S)"
+        warn "Backing up existing $dst -> $backup"
+        mv "$dst" "$backup"
+    fi
+
+    ln -s "$src" "$dst"
+    echo "  linked $dst -> $src"
+}
+
+link_dotfiles() {
+    log "Linking Sway, QuickShell, Ghostty, Defaults, Themes, and CLI helpers"
+    mkdir -p "$CONFIG_DIR" "$CONFIG_DIR/theme" "$LOCAL_BIN"
+
+    link_item "$REPO_DIR/config/sway"       "$CONFIG_DIR/sway"
+    link_item "$REPO_DIR/config/quickshell" "$CONFIG_DIR/quickshell"
+    link_item "$REPO_DIR/config/ghostty"    "$CONFIG_DIR/ghostty"
+    link_item "$REPO_DIR/config/defaults"   "$CONFIG_DIR/defaults"
+    link_item "$REPO_DIR/themes"            "$CONFIG_DIR/theme/themes"
+
+    for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files; do
+        chmod +x "$REPO_DIR/bin/$helper"
+        link_item "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
+    done
+
+    # Ensure ~/.local/bin is in PATH and defaults env is sourced for bash
+    if [ -f "$HOME/.bashrc" ]; then
+        if ! grep -q '\.local/bin' "$HOME/.bashrc"; then
+            printf '\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$HOME/.bashrc"
+        fi
+        if ! grep -q 'defaults/env\.sh' "$HOME/.bashrc"; then
+            printf '[ -f "$HOME/.config/defaults/env.sh" ] && source "$HOME/.config/defaults/env.sh"\n' >> "$HOME/.bashrc"
+        fi
+    fi
+
+    log "Applying default theme: $DEFAULT_THEME"
+    "$LOCAL_BIN/theme-set" "$DEFAULT_THEME"
+}
+
+# -----------------------------------------------------------------------------
+# Main
+# -----------------------------------------------------------------------------
+if [ "$DOTFILES_ONLY" = false ]; then
+    install_packages
+    install_nerd_font
+    configure_services
+fi
+
+link_dotfiles
+
+log "Installation complete!"
+cat <<EOF
+
+Next steps:
+  1. Reboot into your new Sway + QuickShell session:
+       sudo reboot
+     (Or if you passed --no-greetd, log in on TTY and run: sway)
+  2. Default theme is Monochrome (clean black & white).
+     Switch themes anytime with:
+       Super + Ctrl + T   (QuickShell Theme Menu)
+       theme-set gruvbox  (or tokyo-night, catppuccin-mocha, nord, rose-pine, kanagawa)
+  3. Press Super + K inside Sway for the full keybindings cheatsheet.
+EOF

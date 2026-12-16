@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+THEME_ROOT="${XDG_CONFIG_HOME:-$HOME/.config}/theme"
+THEMES_DIR="$THEME_ROOT/themes"
+CURRENT_LINK="$THEME_ROOT/current"
+ACTIVE_JSON="$THEME_ROOT/active-colors.json"
+
+usage() {
+    echo "Usage: theme-set <theme-name> | --list | --current"
+    echo "Available themes:"
+    if [ -d "$THEMES_DIR" ]; then
+        for d in "$THEMES_DIR"/*/; do
+            [ -d "$d" ] && echo "  - $(basename "$d")"
+        done
+    fi
+}
+
+if [ $# -lt 1 ]; then
+    usage
+    exit 1
+fi
+
+case "$1" in
+    --list|-l)
+        for d in "$THEMES_DIR"/*/; do
+            [ -d "$d" ] && basename "$d"
+        done
+        exit 0
+        ;;
+    --current|-c)
+        if [ -L "$CURRENT_LINK" ]; then
+            basename "$(readlink -f "$CURRENT_LINK")"
+        else
+            echo "monochrome"
+        fi
+        exit 0
+        ;;
+    --help|-h)
+        usage
+        exit 0
+        ;;
+esac
+
+THEME_NAME="$1"
+TARGET_DIR="$THEMES_DIR/$THEME_NAME"
+
+if [ ! -d "$TARGET_DIR" ] || [ ! -f "$TARGET_DIR/colors.json" ]; then
+    echo "Error: theme '$THEME_NAME' not found in $THEMES_DIR" >&2
+    usage >&2
+    exit 1
+fi
+
+mkdir -p "$THEME_ROOT"
+
+# Update Omarchy-style current theme symlink
+ln -sfn "$TARGET_DIR" "$CURRENT_LINK"
+
+# Copy colors.json to a real file so QuickShell's FileView always receives inotify events
+cp -f "$TARGET_DIR/colors.json" "$ACTIVE_JSON"
+
+# Sync QuickShell greeter theme if installed & writable
+if [ -w /etc/greetd/theme-colors.json ]; then
+    cp -f "$TARGET_DIR/colors.json" /etc/greetd/theme-colors.json
+fi
+
+# Notify QuickShell via IPC if running
+if command -v qs >/dev/null 2>&1; then
+    qs ipc call theme reload >/dev/null 2>&1 || true
+fi
+
+# Live-reload open Ghostty windows
+pkill -SIGUSR2 ghostty >/dev/null 2>&1 || true
+
+# Reload Sway if active
+if [ -z "${SWAYSOCK:-}" ]; then
+    SWAYSOCK=$(find "/run/user/$(id -u)" -maxdepth 1 -name 'sway-ipc.*.sock' 2>/dev/null | head -n 1 || true)
+    export SWAYSOCK
+fi
+if [ -n "${SWAYSOCK:-}" ] && command -v swaymsg >/dev/null 2>&1; then
+    swaymsg reload >/dev/null 2>&1 || true
+fi
+
+# Apply optional custom wallpaper if present in theme directory
+for ext in jpg jpeg png webp; do
+    if [ -f "$TARGET_DIR/wallpaper.$ext" ] && [ -n "${SWAYSOCK:-}" ]; then
+        swaymsg "output * bg '$TARGET_DIR/wallpaper.$ext' fill" >/dev/null 2>&1 || true
+        break
+    fi
+done
+
+# Desktop notification
+DISPLAY_NAME=$(sed -n 's/.*"name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$TARGET_DIR/colors.json" | head -n 1)
+if command -v notify-send >/dev/null 2>&1; then
+    notify-send -a "Theme" "Theme switched" "${DISPLAY_NAME:-$THEME_NAME}" >/dev/null 2>&1 || true
+fi
+
+echo "Applied theme: ${DISPLAY_NAME:-$THEME_NAME}"

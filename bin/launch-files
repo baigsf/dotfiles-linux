@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DEFAULTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/defaults/defaults.conf"
+# shellcheck disable=SC1090
+[ -f "$DEFAULTS_FILE" ] && source "$DEFAULTS_FILE"
+
+TERM_BIN="${TERMINAL:-ghostty}"
+FM_BIN="${FILE_MANAGER:-yazi}"
+
+case "$(basename "$FM_BIN")" in
+    yazi|ranger|lf|mc|nnn|vifm)
+        exec "$TERM_BIN" -e "$FM_BIN" "$@"
+        ;;
+    *)
+        exec "$FM_BIN" "$@"
+        ;;
+esac

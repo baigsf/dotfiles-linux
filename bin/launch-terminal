@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DEFAULTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/defaults/defaults.conf"
+# shellcheck disable=SC1090
+[ -f "$DEFAULTS_FILE" ] && source "$DEFAULTS_FILE"
+
+TERM_BIN="${TERMINAL:-ghostty}"
+exec "$TERM_BIN" "$@"

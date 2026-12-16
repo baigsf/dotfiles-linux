@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DEFAULTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/defaults/defaults.conf"
+# shellcheck disable=SC1090
+[ -f "$DEFAULTS_FILE" ] && source "$DEFAULTS_FILE"
+
+BROWSER_BIN="${BROWSER:-helium}"
+if [ "$BROWSER_BIN" = "helium" ] && ! command -v helium >/dev/null 2>&1 && command -v helium-browser >/dev/null 2>&1; then
+    BROWSER_BIN="helium-browser"
+fi
+exec "$BROWSER_BIN" "$@"

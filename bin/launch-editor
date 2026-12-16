@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DEFAULTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/defaults/defaults.conf"
+# shellcheck disable=SC1090
+[ -f "$DEFAULTS_FILE" ] && source "$DEFAULTS_FILE"
+
+TERM_BIN="${TERMINAL:-ghostty}"
+EDIT_BIN="${EDITOR:-nvim}"
+
+case "$(basename "$EDIT_BIN")" in
+    nvim|vim|vi|nano|hx|helix|micro|emacs|kak)
+        exec "$TERM_BIN" -e "$EDIT_BIN" "$@"
+        ;;
+    *)
+        exec "$EDIT_BIN" "$@"
+        ;;
+esac

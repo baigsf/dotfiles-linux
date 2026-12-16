@@ -1,0 +1,18 @@
+{
+  "name": "Nord",
+  "id": "nord",
+  "bg": "#2e3440",
+  "bg_alt": "#3b4252",
+  "surface": "#434c5e",
+  "border": "#4c566a",
+  "fg": "#eceff4",
+  "fg_muted": "#7b88a1",
+  "accent": "#88c0d0",
+  "accent_fg": "#2e3440",
+  "secondary": "#81a1c1",
+  "green": "#a3be8c",
+  "yellow": "#ebcb8b",
+  "red": "#bf616a",
+  "cyan": "#8fbcbb",
+  "wallpaper": "#242933"
+}

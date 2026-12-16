@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DEFAULTS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/defaults"
+DEFAULTS_FILE="$DEFAULTS_DIR/defaults.conf"
+
+mkdir -p "$DEFAULTS_DIR"
+if [ ! -f "$DEFAULTS_FILE" ]; then
+    cat > "$DEFAULTS_FILE" <<'EOF'
+TERMINAL="ghostty"
+EDITOR="nvim"
+BROWSER="helium"
+FILE_MANAGER="nautilus"
+EOF
+fi
+
+usage() {
+    cat <<EOF
+Usage: defaults-set <key> <value> | --list
+Keys: terminal, editor, browser, file_manager
+Examples:
+  defaults-set terminal ghostty
+  defaults-set editor nvim
+  defaults-set browser firefox
+  defaults-set file_manager yazi
+EOF
+}
+
+if [ $# -lt 1 ]; then
+    usage
+    exit 1
+fi
+
+case "$1" in
+    --list|-l)
+        cat "$DEFAULTS_FILE"
+        exit 0
+        ;;
+    --help|-h)
+        usage
+        exit 0
+        ;;
+esac
+
+if [ $# -lt 2 ]; then
+    usage >&2
+    exit 1
+fi
+
+KEY_RAW="$(printf '%s' "$1" | tr '[:lower:]-' '[:upper:]_')"
+VALUE="$2"
+
+case "$KEY_RAW" in
+    TERMINAL|EDITOR|BROWSER|FILE_MANAGER) ;;
+    FILES|FILEMANAGER) KEY_RAW="FILE_MANAGER" ;;
+    *)
+        echo "Error: unknown default key '$1'. Valid keys: terminal, editor, browser, file_manager" >&2
+        exit 1
+        ;;
+esac
+
+# Update or append key safely without sed delimiter issues
+TMP_FILE="$(mktemp)"
+awk -v k="$KEY_RAW" -v v="$VALUE" '
+BEGIN { updated = 0 }
+$0 ~ "^" k "=" {
+    print k "=\"" v "\""
+    updated = 1
+    next
+}
+{ print }
+END {
+    if (!updated) print k "=\"" v "\""
+}
+' "$DEFAULTS_FILE" > "$TMP_FILE"
+mv "$TMP_FILE" "$DEFAULTS_FILE"
+
+if command -v notify-send >/dev/null 2>&1; then
+    notify-send -a "Defaults" "Default updated" "$KEY_RAW = $VALUE" >/dev/null 2>&1 || true
+fi
+
+echo "Set $KEY_RAW=$VALUE"

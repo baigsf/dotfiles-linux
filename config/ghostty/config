@@ -1,0 +1,14 @@
+# Ghostty Configuration — themed via Omarchy-style `theme-set`
+font-family = JetBrainsMono Nerd Font
+font-size = 11
+
+window-decoration = false
+window-padding-x = 12
+window-padding-y = 12
+confirm-close-surface = false
+
+cursor-style = bar
+cursor-style-blink = true
+
+# Live theme include (reloaded via SIGUSR2 when running `theme-set`)
+config-file = ?../theme/current/ghostty.conf

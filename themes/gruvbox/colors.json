@@ -1,0 +1,18 @@
+{
+  "name": "Gruvbox",
+  "id": "gruvbox",
+  "bg": "#282828",
+  "bg_alt": "#32302f",
+  "surface": "#3c3836",
+  "border": "#504945",
+  "fg": "#ebdbb2",
+  "fg_muted": "#928374",
+  "accent": "#d79921",
+  "accent_fg": "#282828",
+  "secondary": "#b16286",
+  "green": "#98971a",
+  "yellow": "#fabd2f",
+  "red": "#cc241d",
+  "cyan": "#689d6a",
+  "wallpaper": "#1d2021"
+}

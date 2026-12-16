@@ -1,0 +1,164 @@
+# =============================================================================
+# Sway Configuration (Wayland) — Omarchy-inspired Keybindings + QuickShell
+# =============================================================================
+
+set $mod Mod4
+set $term ~/.local/bin/launch-terminal
+
+# -----------------------------------------------------------------------------
+# Appearance & Theme (Omarchy-style live theme include)
+# -----------------------------------------------------------------------------
+font pango:JetBrainsMono Nerd Font 10
+default_border pixel 2
+default_floating_border pixel 2
+gaps inner 8
+gaps outer 4
+smart_gaps on
+smart_borders on
+
+# Theme colors & wallpaper (managed by `theme-set`)
+include ~/.config/theme/current/sway.conf
+
+# -----------------------------------------------------------------------------
+# Input Configuration
+# -----------------------------------------------------------------------------
+input type:touchpad {
+    dwt enabled
+    tap enabled
+    natural_scroll enabled
+    middle_emulation enabled
+}
+
+input type:keyboard {
+    repeat_delay 250
+    repeat_rate 35
+}
+
+# -----------------------------------------------------------------------------
+# Basic Window Management (Omarchy-style)
+# -----------------------------------------------------------------------------
+# Default apps (configured via ~/.config/defaults/defaults.conf or Super+Ctrl+D)
+bindsym $mod+Return exec $term
+bindsym $mod+Shift+e exec ~/.local/bin/launch-editor
+bindsym $mod+Shift+b exec ~/.local/bin/launch-browser
+bindsym $mod+Shift+f exec ~/.local/bin/launch-files
+
+# Close window (Omarchy uses Super+W; Super+Q also bound for convenience)
+bindsym $mod+w kill
+bindsym $mod+q kill
+
+# Fullscreen & Floating
+bindsym $mod+f fullscreen toggle
+bindsym $mod+t floating toggle
+
+# Drag floating windows with Super + Left Click, resize with Super + Right Click
+floating_modifier $mod normal
+
+# Focus windows with Super + Arrow Keys
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+
+# Move/Swap windows with Super + Shift + Arrow Keys
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+
+# Layout controls
+bindsym $mod+v split toggle
+bindsym $mod+s layout toggle split tabbed stacking
+
+# Granular window resizing (Omarchy-style Super + Minus / Equal)
+bindsym $mod+minus resize shrink width 40px
+bindsym $mod+equal resize grow width 40px
+bindsym $mod+Shift+minus resize shrink height 40px
+bindsym $mod+Shift+equal resize grow height 40px
+
+# Workspaces 1..10
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+
+# Move focused window to workspace 1..10
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+bindsym $mod+Shift+5 move container to workspace number 5
+bindsym $mod+Shift+6 move container to workspace number 6
+bindsym $mod+Shift+7 move container to workspace number 7
+bindsym $mod+Shift+8 move container to workspace number 8
+bindsym $mod+Shift+9 move container to workspace number 9
+bindsym $mod+Shift+0 move container to workspace number 10
+
+# Reload Sway config
+bindsym $mod+Shift+r reload
+
+# -----------------------------------------------------------------------------
+# QuickShell Menus (Omarchy-style)
+# -----------------------------------------------------------------------------
+# App Launcher
+bindsym $mod+space exec qs ipc call menu toggleLauncher
+
+# Omarchy Main Menu
+bindsym $mod+Mod1+space exec qs ipc call menu toggleOmarchy
+
+# Theme Switcher (Tokyo Night, Gruvbox, Catppuccin, Nord, Rosé Pine, Kanagawa)
+bindsym $mod+Ctrl+t exec qs ipc call menu toggleTheme
+
+# Default Apps Menu (Terminal, Editor, Browser, File Manager)
+bindsym $mod+Ctrl+d exec qs ipc call menu toggleDefaults
+
+# System / Power Menu
+bindsym $mod+Escape exec qs ipc call menu togglePower
+
+# Notification Center
+bindsym $mod+n exec qs ipc call menu toggleNotifications
+
+# Bluetooth Menu
+bindsym $mod+b exec qs ipc call menu toggleBluetooth
+
+# Wi-Fi Menu
+bindsym $mod+i exec qs ipc call menu toggleWifi
+
+# Keybindings Cheatsheet
+bindsym $mod+k exec qs ipc call menu toggleKeybinds
+
+# -----------------------------------------------------------------------------
+# Screenshots (Wayland native: grim + slurp + wl-copy)
+# -----------------------------------------------------------------------------
+bindsym Print exec sh -c 'grim -g "$(slurp)" - | wl-copy && notify-send -a "Screenshot" "Copied selection to clipboard"'
+bindsym Shift+Print exec sh -c 'mkdir -p "$HOME/Pictures/Screenshots" && f="$HOME/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png" && grim "$f" && notify-send -a "Screenshot" "Saved to $f"'
+
+# -----------------------------------------------------------------------------
+# Audio & Brightness (PipeWire + brightnessctl)
+# -----------------------------------------------------------------------------
+bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+
+bindsym --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+bindsym --locked XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindsym --locked XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
+bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
+
+# -----------------------------------------------------------------------------
+# Autostart (Wayland session)
+# -----------------------------------------------------------------------------
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
+exec quickshell
+exec swayidle -w \
+    timeout 600 'swaylock -f' \
+    timeout 900 'swaymsg "output * power off"' \
+    resume 'swaymsg "output * power on"' \
+    before-sleep 'swaylock -f'
+
+# Optional user overrides
+include ~/.config/sway/local.conf
