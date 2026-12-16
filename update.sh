@@ -38,16 +38,12 @@ for helper in theme-set defaults-set launch-terminal launch-editor launch-browse
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
-# Install eza (official Fedora DNF, with official upstream release fallback)
-if ! command -v eza >/dev/null 2>&1 && [ ! -x "$LOCAL_BIN/eza" ]; then
-    echo "==> Installing eza"
-    sudo dnf install -y eza 2>/dev/null || {
-        arch="$(uname -m)"
-        curl -fsSL "https://github.com/eza-community/eza/releases/latest/download/eza_${arch}-unknown-linux-gnu.tar.gz" \
-            | tar -xz -C "$LOCAL_BIN" || true
-        chmod +x "$LOCAL_BIN/eza" 2>/dev/null || true
-    }
+# Ensure PipeWire Bluetooth A2DP packages are installed & user audio services restarted
+if command -v dnf >/dev/null 2>&1; then
+    echo "==> Ensuring PipeWire Bluetooth audio packages are installed"
+    sudo dnf install -y --skip-unavailable pipewire-alsa pipewire-codec-aptx libspa-bluetooth || true
 fi
+systemctl --user restart pipewire pipewire-pulse wireplumber 2>/dev/null || true
 
 # Reload Sway (preserving current monitor layout & Hz)
 if [ -z "${SWAYSOCK:-}" ]; then

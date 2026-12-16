@@ -123,9 +123,12 @@ install_packages() {
         curl
         git
 
-        # Audio (PipeWire)
+        # Audio (PipeWire + Bluetooth A2DP codecs)
         pipewire
         pipewire-pulseaudio
+        pipewire-alsa
+        pipewire-codec-aptx
+        libspa-bluetooth
         wireplumber
         pipewire-utils
 

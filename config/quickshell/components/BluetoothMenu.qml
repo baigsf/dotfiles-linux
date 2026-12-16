@@ -218,8 +218,10 @@ PanelWindow {
                                     if (modelData.connected) {
                                         modelData.connected = false
                                     } else if (modelData.paired) {
+                                        modelData.trusted = true
                                         modelData.connected = true
                                     } else {
+                                        modelData.trusted = true
                                         modelData.pair()
                                     }
                                 }
