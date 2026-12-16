@@ -83,7 +83,7 @@ install_packages() {
         # QuickShell
         quickshell
 
-        # Apps: Terminal, Editor, Browser, File Manager (Omarchy-style), Media
+        # Apps: Terminal, Editor, Browser, File Manager (Omarchy-style), Media, Comms
         ghostty
         neovim
         ripgrep
@@ -101,6 +101,7 @@ install_packages() {
         gvfs-smb
         mpv
         ffmpeg
+        discord
 
         # Wayland utilities & Flatpak
         flatpak
@@ -165,20 +166,32 @@ install_nerd_font() {
 }
 
 # -----------------------------------------------------------------------------
-# 2b. Install Flatpak Apps from Flathub (Spotify, Discord, Proton VPN, Gear Lever)
+# 2b. Install Proton VPN (official Fedora DNF repo) & Flathub Apps (Spotify, Gear Lever)
 # -----------------------------------------------------------------------------
+install_protonvpn() {
+    if rpm -q proton-vpn-gnome-desktop >/dev/null 2>&1; then
+        log "Proton VPN already installed"
+        return
+    fi
+
+    log "Installing Proton VPN from official Fedora DNF repo"
+    local fedora_ver
+    fedora_ver="$(rpm -E %fedora)"
+    sudo dnf install -y \
+        "https://repo.protonvpn.com/fedora-${fedora_ver}-stable/protonvpn-stable-release/protonvpn-stable-release-1.0.5-1.noarch.rpm" || true
+    sudo dnf install -y --refresh proton-vpn-gnome-desktop || warn "Proton VPN DNF install failed"
+}
+
 install_flatpaks() {
     if ! command -v flatpak >/dev/null 2>&1; then
         warn "flatpak not found; skipping Flatpak apps"
         return
     fi
 
-    log "Adding Flathub remote and installing Spotify, Discord, Proton VPN, and Gear Lever"
+    log "Adding Flathub remote and installing Spotify and Gear Lever"
     flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
     flatpak install -y --noninteractive flathub \
         com.spotify.Client \
-        com.discordapp.Discord \
-        com.protonvpn.www \
         it.mijorus.gearlever || warn "Some Flatpak apps failed to install"
 }
 
@@ -320,6 +333,7 @@ install_dotfiles() {
 if [ "$DOTFILES_ONLY" = false ]; then
     install_packages
     install_nerd_font
+    install_protonvpn
     install_flatpaks
     configure_services
 fi

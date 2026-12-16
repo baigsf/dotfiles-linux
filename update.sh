@@ -54,14 +54,29 @@ if ! command -v wdisplays >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; the
     sudo dnf install -y wdisplays || true
 fi
 
-# Install Flatpak + Flathub apps (Spotify, Discord, Proton VPN, Gear Lever) if missing
+# Install Discord (RPM Fusion DNF) and Proton VPN (official Fedora DNF repo) if missing
+if command -v dnf >/dev/null 2>&1; then
+    if ! rpm -q discord >/dev/null 2>&1; then
+        echo "==> Installing Discord (DNF / RPM Fusion)"
+        sudo dnf install -y discord || true
+    fi
+    if ! rpm -q proton-vpn-gnome-desktop >/dev/null 2>&1; then
+        echo "==> Installing Proton VPN (official Fedora DNF repo)"
+        fedora_ver="$(rpm -E %fedora)"
+        sudo dnf install -y \
+            "https://repo.protonvpn.com/fedora-${fedora_ver}-stable/protonvpn-stable-release/protonvpn-stable-release-1.0.5-1.noarch.rpm" || true
+        sudo dnf install -y --refresh proton-vpn-gnome-desktop || true
+    fi
+fi
+
+# Install Flatpak + Flathub apps (Spotify, Gear Lever) if missing
 if ! command -v flatpak >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; then
     echo "==> Installing flatpak"
     sudo dnf install -y flatpak || true
 fi
 if command -v flatpak >/dev/null 2>&1; then
     flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
-    for app in com.spotify.Client com.discordapp.Discord com.protonvpn.www it.mijorus.gearlever; do
+    for app in com.spotify.Client it.mijorus.gearlever; do
         if ! flatpak info "$app" >/dev/null 2>&1; then
             echo "==> Installing Flatpak: $app"
             flatpak install -y --noninteractive flathub "$app" || true
