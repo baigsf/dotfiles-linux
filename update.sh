@@ -168,6 +168,13 @@ if [ -f /etc/pam.d/greetd ] && ! grep -q 'pam_gnome_keyring\.so' /etc/pam.d/gree
     echo "==> Enabling gnome-keyring PAM auto-unlock in /etc/pam.d/greetd"
     printf '\nauth       optional     pam_gnome_keyring.so\nsession    optional     pam_gnome_keyring.so auto_start\n' | sudo tee -a /etc/pam.d/greetd >/dev/null
 fi
+# One-time reset of blank-password keyring so PAM recreates it with login password on next login
+KEYRING_MARKER="$CONFIG_DIR/.keyring-pam-migrated"
+if [ ! -f "$KEYRING_MARKER" ]; then
+    echo "==> Resetting blank login keyring (one-time migration)"
+    rm -f "$HOME/.local/share/keyrings/login.keyring" "$HOME/.local/share/keyrings/default"
+    touch "$KEYRING_MARKER"
+fi
 if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
     gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' 2>/dev/null || true
