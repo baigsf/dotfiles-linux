@@ -82,19 +82,27 @@ if command -v dnf >/dev/null 2>&1; then
     fi
 fi
 
-# Install Flatpak + Flathub apps (Spotify, Gear Lever) if missing
+# Install Flatpak + Flathub apps (Spotify, Gear Lever, LocalSend) if missing
 if ! command -v flatpak >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; then
     echo "==> Installing flatpak"
     sudo dnf install -y flatpak || true
 fi
 if command -v flatpak >/dev/null 2>&1; then
     flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
-    for app in com.spotify.Client it.mijorus.gearlever; do
+    for app in com.spotify.Client it.mijorus.gearlever org.localsend.localsend_app; do
         if ! flatpak info "$app" >/dev/null 2>&1; then
             echo "==> Installing Flatpak: $app"
             flatpak install -y --noninteractive flathub "$app" || true
         fi
     done
+fi
+if command -v firewall-cmd >/dev/null 2>&1 && systemctl is-active --quiet firewalld; then
+    if ! sudo firewall-cmd --query-port=53317/tcp >/dev/null 2>&1; then
+        echo "==> Opening LocalSend port 53317 (TCP/UDP) in firewalld"
+        sudo firewall-cmd --permanent --add-port=53317/tcp >/dev/null 2>&1 || true
+        sudo firewall-cmd --permanent --add-port=53317/udp >/dev/null 2>&1 || true
+        sudo firewall-cmd --reload >/dev/null 2>&1 || true
+    fi
 fi
 
 # Ensure zsh, zoxide, fzf, and starship are installed, and wired into ~/.zshrc

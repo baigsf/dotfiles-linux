@@ -205,11 +205,20 @@ install_flatpaks() {
         return
     fi
 
-    log "Adding Flathub remote and installing Spotify and Gear Lever"
+    log "Adding Flathub remote and installing Spotify, Gear Lever, and LocalSend"
     flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
     flatpak install -y --noninteractive flathub \
         com.spotify.Client \
-        it.mijorus.gearlever || warn "Some Flatpak apps failed to install"
+        it.mijorus.gearlever \
+        org.localsend.localsend_app || warn "Some Flatpak apps failed to install"
+
+    # Open LocalSend LAN discovery/transfer port (53317 TCP/UDP) in firewalld
+    if command -v firewall-cmd >/dev/null 2>&1 && systemctl is-active --quiet firewalld; then
+        log "Opening LocalSend port 53317 (TCP/UDP) in firewalld"
+        sudo firewall-cmd --permanent --add-port=53317/tcp >/dev/null 2>&1 || true
+        sudo firewall-cmd --permanent --add-port=53317/udp >/dev/null 2>&1 || true
+        sudo firewall-cmd --reload >/dev/null 2>&1 || true
+    fi
 }
 
 # -----------------------------------------------------------------------------
