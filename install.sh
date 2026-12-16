@@ -353,7 +353,7 @@ install_dotfiles() {
         printf 'command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"\n' >> "$HOME/.zshrc"
     fi
     if ! grep -q 'zoxide init zsh' "$HOME/.zshrc"; then
-        printf 'command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"\n' >> "$HOME/.zshrc"
+        printf 'command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh --cmd cd)"\n' >> "$HOME/.zshrc"
     fi
 
     if command -v gsettings >/dev/null 2>&1; then

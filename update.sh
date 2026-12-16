@@ -126,8 +126,10 @@ fi
 if ! grep -q 'starship init zsh' "$HOME/.zshrc"; then
     printf 'command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"\n' >> "$HOME/.zshrc"
 fi
-if ! grep -q 'zoxide init zsh' "$HOME/.zshrc"; then
-    printf 'command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"\n' >> "$HOME/.zshrc"
+if grep -q 'zoxide init zsh)"' "$HOME/.zshrc"; then
+    sed -i 's/zoxide init zsh)"/zoxide init zsh --cmd cd)"/g' "$HOME/.zshrc"
+elif ! grep -q 'zoxide init zsh' "$HOME/.zshrc"; then
+    printf 'command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh --cmd cd)"\n' >> "$HOME/.zshrc"
 fi
 
 # Live-reload open Ghostty windows for font/config changes
