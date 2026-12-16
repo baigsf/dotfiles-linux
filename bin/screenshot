@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Wayland screenshot helper (grim + slurp + wl-copy)
+# Saves to ~/Pictures/Screenshots AND copies PNG to Wayland clipboard.
+# Usage: screenshot [region|full] [--delay]
+
+MODE="${1:-region}"
+DELAY="${2:-}"
+
+if [ "$DELAY" = "--delay" ] || [ "$MODE" = "--delay" ]; then
+    sleep 0.25
+    [ "$MODE" = "--delay" ] && MODE="region"
+fi
+
+SHOT_DIR="$HOME/Pictures/Screenshots"
+mkdir -p "$SHOT_DIR"
+FILE="$SHOT_DIR/$(date +%Y-%m-%d_%H-%M-%S).png"
+
+case "$MODE" in
+    full)
+        grim "$FILE"
+        ;;
+    region|*)
+        GEOM="$(slurp 2>/dev/null || true)"
+        if [ -z "$GEOM" ]; then
+            exit 0
+        fi
+        grim -g "$GEOM" "$FILE"
+        ;;
+esac
+
+if [ -f "$FILE" ]; then
+    if command -v wl-copy >/dev/null 2>&1; then
+        wl-copy --type image/png < "$FILE" >/dev/null 2>&1 &
+    fi
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -a "Screenshot" "Screenshot saved & copied" "$(basename "$FILE")" >/dev/null 2>&1 || true
+    fi
+fi

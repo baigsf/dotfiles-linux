@@ -31,7 +31,7 @@ for pair in \
     cp -R "$src" "$dst"
 done
 
-for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files save-displays wallpaper-set; do
+for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files save-displays wallpaper-set screenshot; do
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
@@ -46,6 +46,16 @@ rm -rf "$CONFIG_DIR/foot"
 if [ -e /usr/bin/nwg-displays ] || [ -e /usr/local/bin/nwg-displays ] || [ -e /usr/share/applications/nwg-displays.desktop ]; then
     echo "==> Removing leftover nwg-displays"
     sudo rm -rf /usr/bin/nwg-displays /usr/local/bin/nwg-displays /usr/share/applications/nwg-displays.desktop /usr/share/pixmaps/nwg-displays.svg /usr/lib/python*/site-packages/nwg_displays* 2>/dev/null || true
+fi
+
+# Ensure screenshot tools (grim, slurp, wl-clipboard) are installed
+if command -v dnf >/dev/null 2>&1; then
+    for pkg in grim slurp wl-clipboard; do
+        if ! rpm -q "$pkg" >/dev/null 2>&1; then
+            echo "==> Installing $pkg"
+            sudo dnf install -y "$pkg" || true
+        fi
+    done
 fi
 
 # Install wdisplays (official Fedora repo) if missing

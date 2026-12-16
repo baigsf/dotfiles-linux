@@ -45,7 +45,7 @@ PanelWindow {
         { key: "Super + 1..9, 0",     desc: "Switch Workspace" },
         { key: "Super + Shift + 1..0", desc: "Move Window to Workspace" },
         { key: "Super + - / =",       desc: "Resize Window" },
-        { key: "Print",               desc: "Screenshot Selection" }
+        { key: "Print / Super+Shift+S", desc: "Screenshot Selection" }
     ]
 
     onIsOpenChanged: {

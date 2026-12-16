@@ -36,7 +36,7 @@ PanelWindow {
         { id: "displays",      icon: "\uf108", title: "Displays",      subtitle: "Arrange monitors (wdisplays)",   shortcut: "" },
         { id: "saveDisplays",  icon: "\uf0c7", title: "Save Displays", subtitle: "Persist current monitor layout", shortcut: "" },
         { id: "notifications", icon: "\uf0f3", title: "Notifications", subtitle: "View history & toggle DND",      shortcut: "Super+N" },
-        { id: "screenshot",    icon: "\uf030", title: "Screenshot",    subtitle: "Capture selection to clipboard", shortcut: "Print" },
+        { id: "screenshot",    icon: "\uf030", title: "Screenshot",    subtitle: "Capture selection to clipboard", shortcut: "Super+Shift+S" },
         { id: "keybinds",      icon: "\uf11c", title: "Keybindings",   subtitle: "View Sway & menu shortcuts",     shortcut: "Super+K" },
         { id: "reload",        icon: "\uf021", title: "Reload Sway",   subtitle: "Reload Sway configuration",      shortcut: "Super+Shift+R" },
         { id: "power",         icon: "\uf011", title: "System",        subtitle: "Lock, suspend, reboot, poweroff", shortcut: "Super+Esc" }
@@ -89,7 +89,7 @@ PanelWindow {
 
         if (item.id === "screenshot") {
             ShellState.close()
-            screenshotProc.running = true
+            Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/screenshot", "region", "--delay"])
         } else if (item.id === "reload") {
             ShellState.close()
             reloadSwayProc.running = true

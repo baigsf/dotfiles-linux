@@ -144,8 +144,9 @@ bindsym $mod+k exec qs ipc call menu toggleKeybinds
 # -----------------------------------------------------------------------------
 # Screenshots (Wayland native: grim + slurp + wl-copy)
 # -----------------------------------------------------------------------------
-bindsym Print exec sh -c 'grim -g "$(slurp)" - | wl-copy && notify-send -a "Screenshot" "Copied selection to clipboard"'
-bindsym Shift+Print exec sh -c 'mkdir -p "$HOME/Pictures/Screenshots" && f="$HOME/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png" && grim "$f" && notify-send -a "Screenshot" "Saved to $f"'
+bindsym Print exec ~/.local/bin/screenshot region
+bindsym $mod+Shift+s exec ~/.local/bin/screenshot region
+bindsym Shift+Print exec ~/.local/bin/screenshot full
 
 # -----------------------------------------------------------------------------
 # Audio & Brightness (PipeWire + brightnessctl)
