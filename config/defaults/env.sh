@@ -17,6 +17,13 @@ unset _DEFAULTS_FILE
 # Enforce dark mode for GTK apps & file choosers
 export GTK_THEME="Adwaita:dark"
 
+# Simple eza aliases (uses terminal ANSI palette so it follows your active theme)
+if command -v eza >/dev/null 2>&1; then
+    alias ls='eza --icons=auto --group-directories-first'
+    alias ll='eza -la --icons=auto --group-directories-first'
+    alias lt='eza --tree --level=2 --icons=auto'
+fi
+
 # Ensure Flatpak desktop entries are discoverable
 case ":${XDG_DATA_DIRS:-/usr/local/share:/usr/share}:" in
     *":/var/lib/flatpak/exports/share:"*) ;;

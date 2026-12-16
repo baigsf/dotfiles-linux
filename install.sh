@@ -90,6 +90,7 @@ install_packages() {
         zsh
         zoxide
         fzf
+        eza
         neovim
         ripgrep
         fd-find
@@ -177,12 +178,22 @@ install_nerd_font() {
 install_starship() {
     if command -v starship >/dev/null 2>&1 || [ -x "$LOCAL_BIN/starship" ]; then
         log "Starship already installed"
-        return
+    else
+        log "Installing Starship from official starship.rs release"
+        mkdir -p "$LOCAL_BIN"
+        curl -fsSL https://starship.rs/install.sh | sh -s -- -y -b "$LOCAL_BIN" || warn "Starship install failed"
     fi
 
-    log "Installing Starship from official starship.rs release"
-    mkdir -p "$LOCAL_BIN"
-    curl -fsSL https://starship.rs/install.sh | sh -s -- -y -b "$LOCAL_BIN" || warn "Starship install failed"
+    # Fallback: install official eza binary if not packaged in this Fedora release's DNF
+    if ! command -v eza >/dev/null 2>&1 && [ ! -x "$LOCAL_BIN/eza" ]; then
+        log "Installing eza from official eza-community GitHub release"
+        mkdir -p "$LOCAL_BIN"
+        local arch
+        arch="$(uname -m)"
+        curl -fsSL "https://github.com/eza-community/eza/releases/latest/download/eza_${arch}-unknown-linux-gnu.tar.gz" \
+            | tar -xz -C "$LOCAL_BIN" || warn "eza fallback install failed"
+        chmod +x "$LOCAL_BIN/eza" 2>/dev/null || true
+    fi
 }
 
 # -----------------------------------------------------------------------------
