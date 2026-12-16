@@ -78,6 +78,9 @@ if [ -z "${SWAYSOCK:-}" ]; then
     export SWAYSOCK
 fi
 if [ -n "${SWAYSOCK:-}" ] && command -v swaymsg >/dev/null 2>&1; then
+    if [ -x "$HOME/.local/bin/save-displays" ]; then
+        "$HOME/.local/bin/save-displays" --quiet || true
+    fi
     swaymsg reload >/dev/null 2>&1 || true
 fi
 

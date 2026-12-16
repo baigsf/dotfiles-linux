@@ -31,9 +31,15 @@ for pair in \
     cp -R "$src" "$dst"
 done
 
-for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files; do
+for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files save-displays; do
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
+
+# Remove leftover nwg-displays if previously installed
+if [ -e /usr/bin/nwg-displays ] || [ -e /usr/local/bin/nwg-displays ] || [ -e /usr/share/applications/nwg-displays.desktop ]; then
+    echo "==> Removing leftover nwg-displays"
+    sudo rm -rf /usr/bin/nwg-displays /usr/local/bin/nwg-displays /usr/share/applications/nwg-displays.desktop /usr/share/pixmaps/nwg-displays.svg /usr/lib/python*/site-packages/nwg_displays* 2>/dev/null || true
+fi
 
 # Install wdisplays (official Fedora repo) if missing
 if ! command -v wdisplays >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; then
@@ -58,11 +64,17 @@ if [ -d /etc/greetd/quickshell ]; then
     fi
 fi
 
-# Reload Sway if running
+# Reload Sway if running (preserving current monitor layout first!)
+if [ -z "${SWAYSOCK:-}" ]; then
+    SWAYSOCK="$(find "/run/user/$(id -u)" -maxdepth 1 -name 'sway-ipc.*.sock' 2>/dev/null | head -n 1 || true)"
+    export SWAYSOCK
+fi
 if [ -n "${SWAYSOCK:-}" ] && command -v swaymsg >/dev/null 2>&1; then
-    echo "==> Reloading Sway"
+    echo "==> Saving current monitor layout and reloading Sway"
+    "$LOCAL_BIN/save-displays" --quiet || true
     swaymsg reload >/dev/null 2>&1 || true
     swaymsg '[tiling] border none; [floating] border none' >/dev/null 2>&1 || true
+    swaymsg 'gaps inner all set 5; gaps outer all set 0' >/dev/null 2>&1 || true
 fi
 
 # Restart QuickShell cleanly

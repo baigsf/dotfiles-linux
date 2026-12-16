@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Save current Sway monitor arrangement (positions, scale, transform) to ~/.config/sway-outputs.conf
+# so it persists across `swaymsg reload`, `theme-set`, `update.sh`, and reboots.
+
+if [ -z "${SWAYSOCK:-}" ]; then
+    SWAYSOCK="$(find "/run/user/$(id -u)" -maxdepth 1 -name 'sway-ipc.*.sock' 2>/dev/null | head -n 1 || true)"
+    export SWAYSOCK
+fi
+
+if [ -z "${SWAYSOCK:-}" ] || ! command -v swaymsg >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1; then
+    exit 0
+fi
+
+OUT_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/sway-outputs.conf"
+
+swaymsg -t get_outputs | python3 -c '
+import json, sys
+
+outputs = json.load(sys.stdin)
+lines = ["# Saved Sway monitor layout (outside ~/.config/sway so updates never overwrite it)"]
+for o in outputs:
+    name = o.get("name")
+    if not name:
+        continue
+    if not o.get("active", False):
+        lines.append(f"output {name} disable")
+        continue
+    rect = o.get("rect") or {}
+    x = rect.get("x", 0)
+    y = rect.get("y", 0)
+    scale = o.get("scale", 1.0)
+    transform = o.get("transform", "normal")
+
+    parts = [f"output {name}", "enable", f"pos {x} {y}"]
+    if scale and abs(float(scale) - 1.0) > 0.001:
+        parts.append(f"scale {scale}")
+    if transform and transform != "normal":
+        parts.append(f"transform {transform}")
+    lines.append(" ".join(parts))
+
+print("\n".join(lines))
+' > "$OUT_FILE"
+
+if [ "${1:-}" != "--quiet" ] && command -v notify-send >/dev/null 2>&1; then
+    notify-send -a "Displays" "Monitor layout saved" "Persisted to ~/.config/sway-outputs.conf" >/dev/null 2>&1 || true
+fi
