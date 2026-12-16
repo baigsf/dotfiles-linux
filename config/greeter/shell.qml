@@ -90,28 +90,41 @@ ShellRoot {
         statusMsg = "Authenticating..."
         submitting = true
 
-        if (Greetd.state === GreetdState.Idle) {
+        if (Greetd.state === GreetdState.Inactive) {
             pendingPasswordSubmit = true
             Greetd.createSession(user)
-        } else if (Greetd.state === GreetdState.Authentication) {
+        } else if (Greetd.state === GreetdState.Authenticating) {
             const pw = password
             password = ""
             Greetd.respond(pw)
         } else if (Greetd.state === GreetdState.ReadyToLaunch) {
+            greeterRoot.statusMsg = "Starting Sway..."
             Greetd.launch(["sway"])
-            Qt.quit()
+        } else {
+            // Fallback: reset any stuck session and start fresh
+            Greetd.cancelSession()
+            pendingPasswordSubmit = true
+            Greetd.createSession(user)
         }
     }
 
     Connections {
         target: Greetd
 
+        function onReadyToLaunch() {
+            greeterRoot.statusMsg = "Starting Sway..."
+            Greetd.launch(["sway"])
+        }
+
         function onStateChanged() {
             if (Greetd.state === GreetdState.ReadyToLaunch) {
                 greeterRoot.statusMsg = "Starting Sway..."
                 Greetd.launch(["sway"])
-                Qt.quit()
             }
+        }
+
+        function onLaunched() {
+            Qt.quit()
         }
 
         function onAuthMessage(message, error, responseRequired, echoResponse) {
