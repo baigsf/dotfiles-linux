@@ -1,0 +1,21 @@
+# Minimal Starship prompt (clean with Monochrome, Tokyo Night, Gruvbox, etc.)
+add_newline = false
+format = "$directory$git_branch$git_status$character"
+
+[directory]
+truncation_length = 3
+truncate_to_repo = true
+style = "bold white"
+
+[git_branch]
+format = "[$symbol$branch]($style) "
+symbol = " "
+style = "dimmed white"
+
+[git_status]
+format = "([$all_status$ahead_behind]($style) )"
+style = "white"
+
+[character]
+success_symbol = "[›](bold white)"
+error_symbol = "[›](bold red)"

@@ -23,6 +23,7 @@ for pair in \
     "config/defaults:defaults" \
     "config/gtk-3.0:gtk-3.0" \
     "config/gtk-4.0:gtk-4.0" \
+    "config/starship.toml:starship.toml" \
     "nvim:nvim" \
     "themes:theme/themes"; do
     src="$REPO_DIR/${pair%%:*}"
@@ -94,10 +95,19 @@ if command -v flatpak >/dev/null 2>&1; then
     done
 fi
 
-# Ensure zsh is installed, set as default shell, and ~/.zshrc sources defaults/env.sh
-if ! command -v zsh >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; then
-    echo "==> Installing zsh"
-    sudo dnf install -y zsh || true
+# Ensure zsh, zoxide, fzf, and starship are installed, and wired into ~/.zshrc
+if command -v dnf >/dev/null 2>&1; then
+    for pkg in zsh zoxide fzf; do
+        if ! rpm -q "$pkg" >/dev/null 2>&1; then
+            echo "==> Installing $pkg"
+            sudo dnf install -y "$pkg" || true
+        fi
+    done
+fi
+if ! command -v starship >/dev/null 2>&1 && [ ! -x "$LOCAL_BIN/starship" ]; then
+    echo "==> Installing starship (official starship.rs release)"
+    mkdir -p "$LOCAL_BIN"
+    curl -fsSL https://starship.rs/install.sh | sh -s -- -y -b "$LOCAL_BIN" || true
 fi
 if command -v zsh >/dev/null 2>&1; then
     zsh_path="$(command -v zsh)"
@@ -112,6 +122,12 @@ if ! grep -q '\.local/bin' "$HOME/.zshrc"; then
 fi
 if ! grep -q 'defaults/env\.sh' "$HOME/.zshrc"; then
     printf '[ -f "$HOME/.config/defaults/env.sh" ] && source "$HOME/.config/defaults/env.sh"\n' >> "$HOME/.zshrc"
+fi
+if ! grep -q 'starship init zsh' "$HOME/.zshrc"; then
+    printf 'command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"\n' >> "$HOME/.zshrc"
+fi
+if ! grep -q 'zoxide init zsh' "$HOME/.zshrc"; then
+    printf 'command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"\n' >> "$HOME/.zshrc"
 fi
 
 # Live-reload open Ghostty windows for font/config changes

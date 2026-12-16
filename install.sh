@@ -86,6 +86,8 @@ install_packages() {
         # Apps: Terminal, Editor, Browser, File Manager (Omarchy-style), Media, Comms
         ghostty
         zsh
+        zoxide
+        fzf
         neovim
         ripgrep
         fd-find
@@ -164,6 +166,20 @@ install_nerd_font() {
         rm -f "$tmp_zip"
         warn "Could not download JetBrainsMono Nerd Font (offline?). Falling back to system JetBrains Mono."
     fi
+}
+
+# -----------------------------------------------------------------------------
+# 2a. Install Starship prompt (official first-party release binary)
+# -----------------------------------------------------------------------------
+install_starship() {
+    if command -v starship >/dev/null 2>&1 || [ -x "$LOCAL_BIN/starship" ]; then
+        log "Starship already installed"
+        return
+    fi
+
+    log "Installing Starship from official starship.rs release"
+    mkdir -p "$LOCAL_BIN"
+    curl -fsSL https://starship.rs/install.sh | sh -s -- -y -b "$LOCAL_BIN" || warn "Starship install failed"
 }
 
 # -----------------------------------------------------------------------------
@@ -300,6 +316,7 @@ install_dotfiles() {
     copy_item "$REPO_DIR/config/defaults"   "$CONFIG_DIR/defaults"
     copy_item "$REPO_DIR/config/gtk-3.0"    "$CONFIG_DIR/gtk-3.0"
     copy_item "$REPO_DIR/config/gtk-4.0"    "$CONFIG_DIR/gtk-4.0"
+    copy_item "$REPO_DIR/config/starship.toml" "$CONFIG_DIR/starship.toml"
     copy_item "$REPO_DIR/nvim"              "$CONFIG_DIR/nvim"
     copy_item "$REPO_DIR/themes"            "$CONFIG_DIR/theme/themes"
 
@@ -319,7 +336,7 @@ install_dotfiles() {
         fi
     fi
 
-    # Ensure ~/.local/bin is in PATH and defaults env is sourced in ~/.zshrc (default) and ~/.bashrc
+    # Ensure ~/.local/bin is in PATH, defaults env is sourced, and starship/zoxide init in ~/.zshrc
     touch "$HOME/.zshrc"
     for rc in "$HOME/.zshrc" "$HOME/.bashrc"; do
         if [ -f "$rc" ]; then
@@ -331,6 +348,13 @@ install_dotfiles() {
             fi
         fi
     done
+
+    if ! grep -q 'starship init zsh' "$HOME/.zshrc"; then
+        printf 'command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"\n' >> "$HOME/.zshrc"
+    fi
+    if ! grep -q 'zoxide init zsh' "$HOME/.zshrc"; then
+        printf 'command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"\n' >> "$HOME/.zshrc"
+    fi
 
     if command -v gsettings >/dev/null 2>&1; then
         gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
@@ -347,6 +371,7 @@ install_dotfiles() {
 if [ "$DOTFILES_ONLY" = false ]; then
     install_packages
     install_nerd_font
+    install_starship
     install_protonvpn
     install_flatpaks
     configure_services
