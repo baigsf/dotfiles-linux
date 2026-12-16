@@ -227,6 +227,7 @@ setup_home_dirs() {
         "$HOME/Downloads" \
         "$HOME/Music" \
         "$HOME/Pictures/Screenshots" \
+        "$HOME/Pictures/Wallpapers" \
         "$HOME/Videos" \
         "$HOME/Projects" \
         "$CONFIG_DIR" \
@@ -269,7 +270,7 @@ install_dotfiles() {
     copy_item "$REPO_DIR/nvim"              "$CONFIG_DIR/nvim"
     copy_item "$REPO_DIR/themes"            "$CONFIG_DIR/theme/themes"
 
-    for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files save-displays; do
+    for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files save-displays wallpaper-set; do
         rm -f "$LOCAL_BIN/$helper"
         install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
         echo "  installed $LOCAL_BIN/$helper"

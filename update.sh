@@ -31,7 +31,7 @@ for pair in \
     cp -R "$src" "$dst"
 done
 
-for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files save-displays; do
+for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files save-displays wallpaper-set; do
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 

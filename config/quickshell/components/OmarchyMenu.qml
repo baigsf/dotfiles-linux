@@ -29,6 +29,7 @@ PanelWindow {
     readonly property var allItems: [
         { id: "launcher",      icon: "⌕", title: "Apps",          subtitle: "Launch applications",            shortcut: "Super+Space" },
         { id: "theme",         icon: "◐", title: "Theme",         subtitle: "Switch color theme (" + Theme.name + ")", shortcut: "Super+Ctrl+T" },
+        { id: "wallpaper",     icon: "▣", title: "Wallpaper",     subtitle: "Pick wallpaper from Downloads/Pictures",  shortcut: "Super+Ctrl+W" },
         { id: "defaults",      icon: "⚙", title: "Defaults",      subtitle: "Terminal, editor, browser, files", shortcut: "Super+Ctrl+D" },
         { id: "wifi",          icon: "◈", title: "Wi-Fi",         subtitle: "Manage wireless networks",       shortcut: "Super+I" },
         { id: "bluetooth",     icon: "⌘", title: "Bluetooth",     subtitle: "Pair & connect devices",         shortcut: "Super+B" },

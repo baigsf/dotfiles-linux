@@ -21,6 +21,9 @@ smart_borders off
 # Theme colors & wallpaper (managed by `theme-set`)
 include ~/.config/theme/current/sway.conf
 
+# Custom wallpaper override (managed by `wallpaper-set` / Super+Ctrl+W)
+include ~/.config/sway-wallpaper.conf
+
 # -----------------------------------------------------------------------------
 # Input Configuration
 # -----------------------------------------------------------------------------
@@ -116,6 +119,9 @@ bindsym $mod+Mod1+space exec qs ipc call menu toggleOmarchy
 
 # Theme Switcher (Tokyo Night, Gruvbox, Catppuccin, Nord, Rosé Pine, Kanagawa)
 bindsym $mod+Ctrl+t exec qs ipc call menu toggleTheme
+
+# Wallpaper Picker (scans ~/Downloads and ~/Pictures)
+bindsym $mod+Ctrl+w exec qs ipc call menu toggleWallpaper
 
 # Default Apps Menu (Terminal, Editor, Browser, File Manager)
 bindsym $mod+Ctrl+d exec qs ipc call menu toggleDefaults

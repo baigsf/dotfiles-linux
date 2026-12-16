@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Set a persistent Sway wallpaper (survives theme switches, reloads, and reboots).
+# Usage: wallpaper-set <image-path> | --clear
+
+CONF_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/sway-wallpaper.conf"
+
+if [ -z "${SWAYSOCK:-}" ]; then
+    SWAYSOCK="$(find "/run/user/$(id -u)" -maxdepth 1 -name 'sway-ipc.*.sock' 2>/dev/null | head -n 1 || true)"
+    export SWAYSOCK
+fi
+
+if [ $# -lt 1 ]; then
+    echo "Usage: wallpaper-set <image-path> | --clear" >&2
+    exit 1
+fi
+
+if [ "$1" = "--clear" ] || [ "$1" = "clear" ]; then
+    rm -f "$CONF_FILE"
+    if [ -n "${SWAYSOCK:-}" ] && command -v swaymsg >/dev/null 2>&1; then
+        swaymsg reload >/dev/null 2>&1 || true
+    fi
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -a "Wallpaper" "Wallpaper cleared" "Using theme background" >/dev/null 2>&1 || true
+    fi
+    echo "Cleared custom wallpaper"
+    exit 0
+fi
+
+IMG_PATH="$(readlink -f "$1" 2>/dev/null || realpath "$1" 2>/dev/null || echo "$1")"
+if [ ! -f "$IMG_PATH" ]; then
+    echo "Error: file not found: $1" >&2
+    exit 1
+fi
+
+mkdir -p "$(dirname "$CONF_FILE")"
+printf '# Custom wallpaper (managed by wallpaper-set)\noutput * bg "%s" fill\n' "$IMG_PATH" > "$CONF_FILE"
+
+if [ -n "${SWAYSOCK:-}" ] && command -v swaymsg >/dev/null 2>&1; then
+    swaymsg "output * bg \"$IMG_PATH\" fill" >/dev/null 2>&1 || true
+fi
+
+if command -v notify-send >/dev/null 2>&1; then
+    notify-send -a "Wallpaper" "Wallpaper set" "$(basename "$IMG_PATH")" >/dev/null 2>&1 || true
+fi
+
+echo "Applied wallpaper: $IMG_PATH"

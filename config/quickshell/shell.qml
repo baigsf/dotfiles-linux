@@ -21,6 +21,7 @@ ShellRoot {
     AppLauncher {}
     OmarchyMenu {}
     ThemeMenu {}
+    WallpaperMenu {}
     DefaultsMenu {}
     WifiMenu {}
     BluetoothMenu {}
@@ -36,6 +37,7 @@ ShellRoot {
         function toggleLauncher(): void { ShellState.toggle("launcher") }
         function toggleOmarchy(): void { ShellState.toggle("omarchy") }
         function toggleTheme(): void { ShellState.toggle("theme") }
+        function toggleWallpaper(): void { ShellState.toggle("wallpaper") }
         function toggleDefaults(): void { ShellState.toggle("defaults") }
         function toggleWifi(): void { ShellState.toggle("wifi") }
         function toggleBluetooth(): void { ShellState.toggle("bluetooth") }
