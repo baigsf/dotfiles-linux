@@ -59,9 +59,9 @@ ln -sfn "$TARGET_DIR" "$CURRENT_LINK"
 # Copy colors.json to a real file so QuickShell's FileView always receives inotify events
 cp -f "$TARGET_DIR/colors.json" "$ACTIVE_JSON"
 
-# Sync QuickShell greeter theme if installed & writable
+# Sync QuickShell greeter theme if installed & writable (write in-place, no dir write needed)
 if [ -w /etc/greetd/theme-colors.json ]; then
-    cp -f "$TARGET_DIR/colors.json" /etc/greetd/theme-colors.json
+    cat "$TARGET_DIR/colors.json" > /etc/greetd/theme-colors.json
 fi
 
 # Notify QuickShell via IPC if running

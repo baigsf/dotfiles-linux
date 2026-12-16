@@ -160,5 +160,5 @@ exec swayidle -w \
     resume 'swaymsg "output * power on"' \
     before-sleep 'swaylock -f'
 
-# Optional user overrides
-include ~/.config/sway/local.conf
+# Optional user overrides (outside symlinked repo)
+include ~/.config/sway-local.conf

@@ -127,7 +127,7 @@ install_packages() {
     )
 
     if [ "$NO_GREETD" = false ]; then
-        pkgs+=(greetd)
+        pkgs+=(greetd greetd-selinux)
     fi
 
     sudo dnf install -y --skip-unavailable "${pkgs[@]}"
@@ -170,7 +170,20 @@ configure_services() {
 
     if [ "$NO_GREETD" = false ] && command -v greetd >/dev/null 2>&1; then
         log "Configuring greetd with QuickShell Greeter (hosted on minimal Sway)"
+
+        local greeter_user="greetd"
+        if ! id -u greetd >/dev/null 2>&1; then
+            if id -u greeter >/dev/null 2>&1; then
+                greeter_user="greeter"
+            else
+                sudo useradd -r -M -s /usr/sbin/nologin greeter
+                greeter_user="greeter"
+            fi
+        fi
+        sudo usermod -aG video,render,input "$greeter_user" 2>/dev/null || true
+
         sudo mkdir -p /etc/greetd/quickshell
+        sudo chmod 0755 /etc/greetd /etc/greetd/quickshell
         sudo install -m 0644 "$REPO_DIR/config/greeter/shell.qml" /etc/greetd/quickshell/shell.qml
         sudo install -m 0644 "$REPO_DIR/config/greeter/sway-greeter.conf" /etc/greetd/sway-greeter.conf
 
@@ -180,16 +193,18 @@ configure_services() {
 
         # Sync initial theme colors and allow user's `theme-set` to update them without sudo
         sudo install -m 0644 "$REPO_DIR/themes/$DEFAULT_THEME/colors.json" /etc/greetd/theme-colors.json
-        sudo chown "$USER:greetd" /etc/greetd/theme-colors.json 2>/dev/null || sudo chown "$USER:$USER" /etc/greetd/theme-colors.json
+        sudo chown "$USER:$greeter_user" /etc/greetd/theme-colors.json 2>/dev/null || sudo chown "$USER:$USER" /etc/greetd/theme-colors.json
 
-        sudo tee /etc/greetd/config.toml >/dev/null <<'EOF'
+        sudo tee /etc/greetd/config.toml >/dev/null <<EOF
 [terminal]
 vt = 1
 
 [default_session]
 command = "sway --config /etc/greetd/sway-greeter.conf"
-user = "greetd"
+user = "$greeter_user"
 EOF
+        sudo chmod 0644 /etc/greetd/config.toml
+        sudo restorecon -RF /etc/greetd 2>/dev/null || true
         sudo systemctl enable greetd.service
         sudo systemctl set-default graphical.target
     fi
