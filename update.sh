@@ -155,14 +155,18 @@ fi
 # Live-reload open Ghostty windows for font/config changes
 pkill -SIGUSR2 ghostty 2>/dev/null || true
 
-# Enforce system-wide dark mode for GTK3/GTK4/libadwaita & browser file chooser portals
+# Enforce system-wide dark mode & gnome-keyring PAM auto-unlock
 if command -v dnf >/dev/null 2>&1; then
-    for pkg in xdg-desktop-portal-gtk gsettings-desktop-schemas gnome-themes-extra; do
+    for pkg in xdg-desktop-portal-gtk gsettings-desktop-schemas gnome-themes-extra gnome-keyring gnome-keyring-pam; do
         if ! rpm -q "$pkg" >/dev/null 2>&1; then
             echo "==> Installing $pkg"
             sudo dnf install -y "$pkg" || true
         fi
     done
+fi
+if [ -f /etc/pam.d/greetd ] && ! grep -q 'pam_gnome_keyring\.so' /etc/pam.d/greetd; then
+    echo "==> Enabling gnome-keyring PAM auto-unlock in /etc/pam.d/greetd"
+    printf '\nauth       optional     pam_gnome_keyring.so\nsession    optional     pam_gnome_keyring.so auto_start\n' | sudo tee -a /etc/pam.d/greetd >/dev/null
 fi
 if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true

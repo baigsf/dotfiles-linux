@@ -76,6 +76,8 @@ install_packages() {
         gsettings-desktop-schemas
         adwaita-icon-theme
         gnome-themes-extra
+        gnome-keyring
+        gnome-keyring-pam
         mesa-dri-drivers
         mesa-vulkan-drivers
         qt6-qtwayland
@@ -270,6 +272,12 @@ user = "$greeter_user"
 EOF
         sudo chmod 0644 /etc/greetd/config.toml
         sudo restorecon -RF /etc/greetd 2>/dev/null || true
+
+        # Wire gnome-keyring PAM auto-unlock into greetd (optional so it can never block login)
+        if [ -f /etc/pam.d/greetd ] && ! grep -q 'pam_gnome_keyring\.so' /etc/pam.d/greetd; then
+            printf '\nauth       optional     pam_gnome_keyring.so\nsession    optional     pam_gnome_keyring.so auto_start\n' | sudo tee -a /etc/pam.d/greetd >/dev/null
+        fi
+
         sudo systemctl enable greetd.service
         sudo systemctl set-default graphical.target
     fi
