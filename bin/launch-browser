@@ -5,8 +5,21 @@ DEFAULTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/defaults/defaults.conf"
 # shellcheck disable=SC1090
 [ -f "$DEFAULTS_FILE" ] && source "$DEFAULTS_FILE"
 
-BROWSER_BIN="${BROWSER:-helium}"
-if [ "$BROWSER_BIN" = "helium" ] && ! command -v helium >/dev/null 2>&1 && command -v helium-browser >/dev/null 2>&1; then
-    BROWSER_BIN="helium-browser"
-fi
+BROWSER_BIN="${BROWSER:-zen-browser}"
+
+case "$BROWSER_BIN" in
+    zen-browser|zen|app.zen_browser.zen|app.zen-browser.zen)
+        if command -v zen-browser >/dev/null 2>&1; then
+            exec zen-browser "$@"
+        elif command -v flatpak >/dev/null 2>&1; then
+            exec flatpak run app.zen_browser.zen "$@"
+        fi
+        ;;
+    helium)
+        if ! command -v helium >/dev/null 2>&1 && command -v helium-browser >/dev/null 2>&1; then
+            BROWSER_BIN="helium-browser"
+        fi
+        ;;
+esac
+
 exec "$BROWSER_BIN" "$@"

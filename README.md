@@ -37,7 +37,7 @@ cd ~/dotfiles-linux && ./update.sh
 ## Included Software
 - **WM & Shell**: `sway`, `swaybg`, `swaylock`, `swayidle`, `quickshell`, `greetd`, `wdisplays`
 - **Terminal & Shell**: `ghostty` (`JetBrainsMono Nerd Font Mono`), `zsh` (default), `starship`, `zoxide` (aliased to `cd`), `fzf`, `neovim`
-- **Apps**: `helium-bin` (browser), `nautilus` (file manager), `celluloid` + `ffmpeg`, `imv` (image viewer), `discord` (DNF / RPM Fusion), `proton-vpn-gnome-desktop` (official Proton DNF repo), plus `Spotify`, `Gear Lever`, and `LocalSend` (Flathub, with `firewalld` port `53317` TCP/UDP opened automatically)
+- **Apps**: `zen-browser` (default browser via Flathub), `helium-bin` (backup browser), `nautilus` (file manager), `celluloid` + `ffmpeg`, `imv` (image viewer), `discord` (DNF / RPM Fusion), `proton-vpn-gnome-desktop` (official Proton DNF repo), plus `Spotify`, `Gear Lever`, and `LocalSend` (Flathub, with `firewalld` port `53317` TCP/UDP opened automatically)
 - **Utilities**: `grim`, `slurp`, `wl-clipboard`, `libnotify`, `brightnessctl`, `playerctl`, PipeWire, NetworkManager, BlueZ
 
 ---
@@ -63,7 +63,7 @@ cd ~/dotfiles-linux && ./update.sh
 |---|---|
 | `Super + Return` | Default Terminal (`ghostty`) |
 | `Super + Shift + E` | Default Editor (`nvim`) |
-| `Super + Shift + B` | Default Browser (`helium`) |
+| `Super + Shift + B` | Default Browser (`zen-browser`) |
 | `Super + Shift + F` | Default File Manager (`nautilus`) |
 | `Super + W` / `Super + Q` | Close focused window |
 | `Super + F` | Toggle fullscreen |
@@ -108,6 +108,6 @@ Change default apps anytime via `Super + Ctrl + D` or CLI:
 ```bash
 defaults-set terminal ghostty
 defaults-set editor nvim
-defaults-set browser helium
+defaults-set browser zen-browser
 defaults-set file_manager nautilus
 ```

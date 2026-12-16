@@ -9,11 +9,11 @@ if [ ! -f "$DEFAULTS_FILE" ]; then
     cat > "$DEFAULTS_FILE" <<'EOF'
 TERMINAL="ghostty"
 EDITOR="nvim"
-BROWSER="helium"
+BROWSER="zen-browser"
 FILE_MANAGER="nautilus"
 VIDEO_PLAYER="celluloid"
 IMAGE_VIEWER="imv"
-PDF_VIEWER="helium"
+PDF_VIEWER="zen-browser"
 EOF
 fi
 
@@ -56,6 +56,7 @@ resolve_desktop() {
         vlc)       candidates=("vlc.desktop" "org.videolan.VLC.desktop") ;;
         imv)       candidates=("imv.desktop") ;;
         loupe)     candidates=("org.gnome.Loupe.desktop" "loupe.desktop") ;;
+        zen-browser|zen|app.zen_browser.zen|app.zen-browser.zen) candidates=("app.zen_browser.zen.desktop" "zen-browser.desktop") ;;
         helium|helium-browser) candidates=("helium.desktop" "helium-browser.desktop") ;;
         firefox)   candidates=("firefox.desktop" "org.mozilla.firefox.desktop") ;;
         chromium)  candidates=("chromium-browser.desktop" "chromium.desktop") ;;
@@ -120,9 +121,9 @@ apply_all_mimes() {
     source "$DEFAULTS_FILE"
     apply_mime_family "VIDEO_PLAYER" "${VIDEO_PLAYER:-celluloid}"
     apply_mime_family "IMAGE_VIEWER" "${IMAGE_VIEWER:-imv}"
-    apply_mime_family "PDF_VIEWER"   "${PDF_VIEWER:-helium}"
+    apply_mime_family "PDF_VIEWER"   "${PDF_VIEWER:-zen-browser}"
     apply_mime_family "FILE_MANAGER" "${FILE_MANAGER:-nautilus}"
-    apply_mime_family "BROWSER"      "${BROWSER:-helium}"
+    apply_mime_family "BROWSER"      "${BROWSER:-zen-browser}"
 }
 
 usage() {

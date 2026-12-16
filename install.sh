@@ -222,9 +222,10 @@ install_flatpaks() {
         return
     fi
 
-    log "Adding Flathub remote and installing Spotify, Gear Lever, and LocalSend"
+    log "Adding Flathub remote and installing Zen Browser, Spotify, Gear Lever, and LocalSend"
     flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
     flatpak install -y --noninteractive flathub \
+        app.zen_browser.zen \
         com.spotify.Client \
         it.mijorus.gearlever \
         org.localsend.localsend_app || warn "Some Flatpak apps failed to install"

@@ -25,11 +25,11 @@ PanelWindow {
 
     property string currentTerminal: "ghostty"
     property string currentEditor: "nvim"
-    property string currentBrowser: "helium"
+    property string currentBrowser: "zen-browser"
     property string currentFileManager: "nautilus"
     property string currentVideo: "celluloid"
     property string currentImage: "imv"
-    property string currentPdf: "helium"
+    property string currentPdf: "zen-browser"
 
     property string activeCategory: "terminal"
     property string customInput: ""
@@ -44,11 +44,11 @@ PanelWindow {
     readonly property var categories: [
         { key: "terminal",     label: "Terminal",                 presets: ["ghostty", "alacritty", "kitty", "wezterm"] },
         { key: "editor",       label: "Text Editor",              presets: ["nvim", "vim", "hx", "nano", "code", "zed"] },
-        { key: "browser",      label: "Browser",                  presets: ["helium", "firefox", "chromium", "brave-browser", "zen-browser"] },
+        { key: "browser",      label: "Browser",                  presets: ["zen-browser", "helium", "firefox", "chromium", "brave-browser"] },
         { key: "file_manager", label: "File Manager",             presets: ["nautilus", "yazi", "ranger", "lf", "thunar"] },
         { key: "video",        label: "Video (mp4, mkv, webm…)",  presets: ["celluloid", "mpv", "vlc"] },
-        { key: "image",        label: "Images (png, jpg, webp…)", presets: ["imv", "loupe", "helium"] },
-        { key: "pdf",          label: "PDF Documents",            presets: ["helium", "firefox", "zathura", "evince", "okular"] }
+        { key: "image",        label: "Images (png, jpg, webp…)", presets: ["imv", "loupe", "zen-browser", "helium"] },
+        { key: "pdf",          label: "PDF Documents",            presets: ["zen-browser", "helium", "firefox", "zathura", "evince", "okular"] }
     ]
 
     function valueFor(key) {

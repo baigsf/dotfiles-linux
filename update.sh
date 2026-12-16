@@ -38,6 +38,15 @@ for helper in theme-set defaults-set launch-terminal launch-editor launch-browse
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
+# Install Zen Browser (Flathub) if missing and apply default browser/PDF MIME handlers
+if command -v flatpak >/dev/null 2>&1; then
+    if ! flatpak info app.zen_browser.zen >/dev/null 2>&1; then
+        echo "==> Installing Zen Browser (Flathub: app.zen_browser.zen)"
+        flatpak install -y --noninteractive flathub app.zen_browser.zen || true
+    fi
+fi
+"$LOCAL_BIN/defaults-set" --apply || true
+
 # Reload Sway (preserving current monitor layout & Hz)
 if [ -z "${SWAYSOCK:-}" ]; then
     SWAYSOCK="$(find "/run/user/$(id -u)" -maxdepth 1 -name 'sway-ipc.*.sock' 2>/dev/null | head -n 1 || true)"
