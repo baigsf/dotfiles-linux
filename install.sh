@@ -23,7 +23,7 @@ for arg in "$@"; do
 Usage: ./install.sh [OPTIONS]
 
 Options:
-  --dotfiles-only   Skip DNF package installation & systemd setup; only link dotfiles
+  --dotfiles-only   Skip DNF package installation & systemd setup; only copy dotfiles
   --no-greetd       Do not install/enable greetd + QuickShell greeter (launch sway from TTY instead)
   --theme=<name>    Initial theme to apply (default: monochrome)
   -h, --help        Show this help
@@ -91,6 +91,7 @@ install_packages() {
         npm
         helium-bin
         nautilus
+        xdg-user-dirs
         gvfs
         gvfs-mtp
         gvfs-smb
@@ -211,9 +212,28 @@ EOF
 }
 
 # -----------------------------------------------------------------------------
-# 4. Symlink Dotfiles (with automatic backup)
+# 4. Create Standard Home Folders & Copy Configs (standalone, no symlinks)
 # -----------------------------------------------------------------------------
-link_item() {
+setup_home_dirs() {
+    log "Creating standard home directories"
+    mkdir -p \
+        "$HOME/Desktop" \
+        "$HOME/Documents" \
+        "$HOME/Downloads" \
+        "$HOME/Music" \
+        "$HOME/Pictures/Screenshots" \
+        "$HOME/Videos" \
+        "$HOME/Projects" \
+        "$CONFIG_DIR" \
+        "$CONFIG_DIR/theme" \
+        "$LOCAL_BIN"
+
+    if command -v xdg-user-dirs-update >/dev/null 2>&1; then
+        xdg-user-dirs-update || true
+    fi
+}
+
+copy_item() {
     local src="$1"
     local dst="$2"
 
@@ -227,24 +247,25 @@ link_item() {
         mv "$dst" "$backup"
     fi
 
-    ln -s "$src" "$dst"
-    echo "  linked $dst -> $src"
+    cp -R "$src" "$dst"
+    echo "  installed $dst"
 }
 
-link_dotfiles() {
-    log "Linking Sway, QuickShell, Ghostty, Defaults, Themes, and CLI helpers"
-    mkdir -p "$CONFIG_DIR" "$CONFIG_DIR/theme" "$LOCAL_BIN"
+install_dotfiles() {
+    setup_home_dirs
 
-    link_item "$REPO_DIR/config/sway"       "$CONFIG_DIR/sway"
-    link_item "$REPO_DIR/config/quickshell" "$CONFIG_DIR/quickshell"
-    link_item "$REPO_DIR/config/ghostty"    "$CONFIG_DIR/ghostty"
-    link_item "$REPO_DIR/config/defaults"   "$CONFIG_DIR/defaults"
-    link_item "$REPO_DIR/nvim"              "$CONFIG_DIR/nvim"
-    link_item "$REPO_DIR/themes"            "$CONFIG_DIR/theme/themes"
+    log "Copying Sway, QuickShell, Ghostty, Defaults, Neovim, Themes, and CLI helpers"
+    copy_item "$REPO_DIR/config/sway"       "$CONFIG_DIR/sway"
+    copy_item "$REPO_DIR/config/quickshell" "$CONFIG_DIR/quickshell"
+    copy_item "$REPO_DIR/config/ghostty"    "$CONFIG_DIR/ghostty"
+    copy_item "$REPO_DIR/config/defaults"   "$CONFIG_DIR/defaults"
+    copy_item "$REPO_DIR/nvim"              "$CONFIG_DIR/nvim"
+    copy_item "$REPO_DIR/themes"            "$CONFIG_DIR/theme/themes"
 
     for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files; do
-        chmod +x "$REPO_DIR/bin/$helper"
-        link_item "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
+        rm -f "$LOCAL_BIN/$helper"
+        install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
+        echo "  installed $LOCAL_BIN/$helper"
     done
 
     # Ensure ~/.local/bin is in PATH and defaults env is sourced for bash
@@ -270,7 +291,7 @@ if [ "$DOTFILES_ONLY" = false ]; then
     configure_services
 fi
 
-link_dotfiles
+install_dotfiles
 
 log "Installation complete!"
 cat <<EOF

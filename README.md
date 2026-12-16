@@ -21,7 +21,7 @@ sudo reboot
 
 ### Installer options
 
-- `./install.sh --dotfiles-only` — only symlink configs & apply theme (skips `dnf` and `systemd`).
+- `./install.sh --dotfiles-only` — only copy configs & apply theme (skips `dnf` and `systemd`).
 - `./install.sh --no-greetd` — skip `greetd` + QuickShell greeter (start `sway` manually from TTY).
 - `./install.sh --theme=gruvbox` — choose a different initial theme (default is `monochrome`).
 
