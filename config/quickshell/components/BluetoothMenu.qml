@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Bluetooth
+import Quickshell.Io
 import ".."
 
 PanelWindow {
@@ -24,12 +25,51 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
+    property string statusMsg: ""
+    property var pendingCmd: []
+
+    // Sort: Connected first, then Paired, then named available devices
+    readonly property var sortedDevices: {
+        if (!adapter || !adapter.enabled || !adapter.devices) return []
+        const raw = adapter.devices.values || []
+        let list = []
+        for (let i = 0; i < raw.length; i++) {
+            const d = raw[i]
+            if (!d) continue
+            // Hide unnamed random BLE beacons unless paired/connected
+            const hasName = d.name && d.name.trim().length > 0 && d.name !== d.address
+            if (!d.connected && !d.paired && !hasName) continue
+            list.push(d)
+        }
+        list.sort((a, b) => {
+            if (a.connected !== b.connected) return a.connected ? -1 : 1
+            if (a.paired !== b.paired) return a.paired ? -1 : 1
+            return (a.name || a.address || "").localeCompare(b.name || b.address || "")
+        })
+        return list
+    }
+
     onIsOpenChanged: {
         if (isOpen) {
+            statusMsg = ""
             btKeyTrap.forceActiveFocus()
         } else if (adapter && adapter.discovering) {
             adapter.discovering = false
         }
+    }
+
+    Process {
+        id: btActionProc
+        command: btMenu.pendingCmd
+        onExited: exitCode => {
+            btMenu.statusMsg = exitCode === 0 ? "Done" : "Action failed — ensure device is in pairing mode"
+        }
+    }
+
+    function runBtCommand(label, shellCmd) {
+        statusMsg = label
+        pendingCmd = ["sh", "-c", shellCmd]
+        btActionProc.running = true
     }
 
     MouseArea {
@@ -39,7 +79,7 @@ PanelWindow {
 
     Rectangle {
         width: 460
-        height: 450
+        height: 460
         anchors.centerIn: parent
         radius: Theme.radius
         color: Theme.bg
@@ -141,7 +181,7 @@ PanelWindow {
                 Layout.fillHeight: true
                 clip: true
                 spacing: 6
-                model: (btMenu.adapter && btMenu.adapter.enabled) ? btMenu.adapter.devices : []
+                model: btMenu.sortedDevices
 
                 delegate: Rectangle {
                     required property var modelData
@@ -151,6 +191,14 @@ PanelWindow {
                     color: modelData.connected ? Theme.surface : (dMouse.containsMouse ? Theme.bgAlt : "transparent")
                     border.width: modelData.connected ? 1 : 0
                     border.color: Theme.accent
+
+                    MouseArea {
+                        id: dMouse
+                        anchors.fill: parent
+                        z: -1
+                        hoverEnabled: true
+                        acceptedButtons: Qt.NoButton
+                    }
 
                     RowLayout {
                         anchors.fill: parent
@@ -195,7 +243,7 @@ PanelWindow {
                         }
 
                         Rectangle {
-                            implicitWidth: 84
+                            implicitWidth: 88
                             implicitHeight: 26
                             radius: Theme.radiusSmall
                             color: modelData.connected ? Theme.bgAlt : Theme.accent
@@ -215,25 +263,18 @@ PanelWindow {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
+                                    const mac = modelData.address
+                                    const label = modelData.name || mac
                                     if (modelData.connected) {
-                                        modelData.connected = false
+                                        btMenu.runBtCommand("Disconnecting " + label + "...", "bluetoothctl disconnect '" + mac + "'")
                                     } else if (modelData.paired) {
-                                        modelData.trusted = true
-                                        modelData.connected = true
+                                        btMenu.runBtCommand("Connecting " + label + "...", "bluetoothctl trust '" + mac + "' && bluetoothctl connect '" + mac + "'")
                                     } else {
-                                        modelData.trusted = true
-                                        modelData.pair()
+                                        btMenu.runBtCommand("Pairing & connecting " + label + "...", "bluetoothctl pair '" + mac + "' && bluetoothctl trust '" + mac + "' && sleep 1 && bluetoothctl connect '" + mac + "'")
                                     }
                                 }
                             }
                         }
-                    }
-
-                    MouseArea {
-                        id: dMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        acceptedButtons: Qt.NoButton
                     }
                 }
 
@@ -252,7 +293,9 @@ PanelWindow {
             RowLayout {
                 Layout.fillWidth: true
                 Text {
-                    text: (btMenu.adapter && btMenu.adapter.discovering) ? "Scanning for nearby devices..." : "Powered by BlueZ"
+                    text: btMenu.statusMsg.length > 0
+                        ? btMenu.statusMsg
+                        : ((btMenu.adapter && btMenu.adapter.discovering) ? "Scanning for nearby devices..." : "Powered by BlueZ")
                     color: Theme.fgMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 10
