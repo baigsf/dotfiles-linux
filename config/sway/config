@@ -161,7 +161,7 @@ bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
 # -----------------------------------------------------------------------------
 # Autostart (Wayland session)
 # -----------------------------------------------------------------------------
-exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway GTK_THEME=Adwaita:dark
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway GTK_THEME=Adwaita:dark ADW_DEBUG_COLOR_SCHEME=prefer-dark
 exec gnome-keyring-daemon --start --components=secrets
 exec gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
 exec gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'

@@ -77,8 +77,11 @@ install_packages() {
         xdg-desktop-portal-wlr
         xdg-desktop-portal-gtk
         gsettings-desktop-schemas
+        dconf
         adwaita-icon-theme
         gnome-themes-extra
+        fuse
+        fuse-libs
         gnome-keyring
         gnome-keyring-pam
         mesa-dri-drivers
@@ -234,8 +237,8 @@ install_flatpaks() {
         it.mijorus.gearlever \
         org.localsend.localsend_app || warn "Some Flatpak apps failed to install"
 
-    # Enforce dark mode inside all Flatpak sandboxes (Zen Browser, Gear Lever, etc.)
-    flatpak override --user --env=GTK_THEME=Adwaita:dark || true
+    # Enforce dark mode inside all Flatpak sandboxes (Zen Browser, Gear Lever / libadwaita, etc.)
+    flatpak override --user --env=GTK_THEME=Adwaita:dark --env=ADW_DEBUG_COLOR_SCHEME=prefer-dark || true
 
     # Open LocalSend LAN discovery/transfer port (53317 TCP/UDP) in firewalld
     if command -v firewall-cmd >/dev/null 2>&1 && systemctl is-active --quiet firewalld; then
@@ -337,6 +340,8 @@ setup_home_dirs() {
         "$HOME/Pictures/Wallpapers" \
         "$HOME/Videos" \
         "$HOME/Projects" \
+        "$HOME/AppImages" \
+        "$HOME/.local/share/applications" \
         "$CONFIG_DIR" \
         "$CONFIG_DIR/theme" \
         "$LOCAL_BIN"
