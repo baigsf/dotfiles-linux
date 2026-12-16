@@ -21,7 +21,7 @@ PanelWindow {
     // Live system status state
     property string wifiSsid: ""
     property bool wifiConnected: false
-    property string volumeText: "100%"
+    property int volumePercent: 100
     property bool volumeMuted: false
     property string batteryText: ""
     property bool hasBattery: false
@@ -54,7 +54,7 @@ PanelWindow {
                     bar.volumeMuted = v.indexOf("MUTED") !== -1
                     const m = v.match(/([0-9]+\.[0-9]+)/)
                     if (m) {
-                        bar.volumeText = Math.round(parseFloat(m[1]) * 100) + "%"
+                        bar.volumePercent = Math.round(parseFloat(m[1]) * 100)
                     }
                 } else if (line.startsWith("BAT=")) {
                     const b = line.slice(4).trim()
@@ -179,63 +179,26 @@ PanelWindow {
         // Spacer
         Item { Layout.fillWidth: true }
 
-        // Right: Theme, Wi-Fi, Bluetooth, Volume, Battery, Notifications, Power
+        // Right: Wi-Fi, Bluetooth, Volume, Battery, Notifications, Power (icon-only)
         RowLayout {
             Layout.alignment: Qt.AlignVCenter
             spacing: 6
 
-            // Theme Pill
+            // Wi-Fi Icon
             Rectangle {
-                implicitWidth: themeRow.implicitWidth + 14
+                implicitWidth: 28
                 implicitHeight: 24
                 radius: Theme.radiusSmall
-                color: ShellState.activeMenu === "theme" ? Theme.accent : (themeMouse.containsMouse ? Theme.surface : Theme.bgAlt)
-                border.width: 1
-                border.color: ShellState.activeMenu === "theme" ? Theme.accent : Theme.border
-
-                Row {
-                    id: themeRow
-                    anchors.centerIn: parent
-                    spacing: 5
-                    Text {
-                        text: "◐"
-                        color: ShellState.activeMenu === "theme" ? Theme.accentFg : Theme.fg
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 11
-                    }
-                    Text {
-                        text: Theme.name
-                        color: ShellState.activeMenu === "theme" ? Theme.accentFg : Theme.fg
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 11
-                    }
-                }
-
-                MouseArea {
-                    id: themeMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: ShellState.toggle("theme")
-                }
-            }
-
-            // Wi-Fi Pill
-            Rectangle {
-                implicitWidth: wifiText.implicitWidth + 14
-                implicitHeight: 24
-                radius: Theme.radiusSmall
-                color: ShellState.activeMenu === "wifi" ? Theme.accent : (wifiMouse.containsMouse ? Theme.surface : Theme.bgAlt)
-                border.width: 1
+                color: ShellState.activeMenu === "wifi" ? Theme.accent : (wifiMouse.containsMouse ? Theme.surface : "transparent")
+                border.width: ShellState.activeMenu === "wifi" || wifiMouse.containsMouse ? 1 : 0
                 border.color: ShellState.activeMenu === "wifi" ? Theme.accent : Theme.border
 
                 Text {
-                    id: wifiText
                     anchors.centerIn: parent
-                    text: bar.wifiConnected ? ("WiFi " + bar.wifiSsid) : "WiFi Off"
+                    text: "\uf1eb"
                     color: ShellState.activeMenu === "wifi" ? Theme.accentFg : (bar.wifiConnected ? Theme.fg : Theme.fgMuted)
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
+                    font.pixelSize: 13
                 }
 
                 MouseArea {
@@ -247,23 +210,22 @@ PanelWindow {
                 }
             }
 
-            // Bluetooth Pill
+            // Bluetooth Icon
             Rectangle {
                 readonly property bool btEnabled: Bluetooth.defaultAdapter ? Bluetooth.defaultAdapter.enabled : false
-                implicitWidth: btText.implicitWidth + 14
+                implicitWidth: 28
                 implicitHeight: 24
                 radius: Theme.radiusSmall
-                color: ShellState.activeMenu === "bluetooth" ? Theme.accent : (btMouse.containsMouse ? Theme.surface : Theme.bgAlt)
-                border.width: 1
+                color: ShellState.activeMenu === "bluetooth" ? Theme.accent : (btMouse.containsMouse ? Theme.surface : "transparent")
+                border.width: ShellState.activeMenu === "bluetooth" || btMouse.containsMouse ? 1 : 0
                 border.color: ShellState.activeMenu === "bluetooth" ? Theme.accent : Theme.border
 
                 Text {
-                    id: btText
                     anchors.centerIn: parent
-                    text: parent.btEnabled ? "BT On" : "BT Off"
+                    text: "\uf293"
                     color: ShellState.activeMenu === "bluetooth" ? Theme.accentFg : (parent.btEnabled ? Theme.fg : Theme.fgMuted)
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
+                    font.pixelSize: 13
                 }
 
                 MouseArea {
@@ -275,22 +237,21 @@ PanelWindow {
                 }
             }
 
-            // Volume Pill
+            // Volume Icon
             Rectangle {
-                implicitWidth: volText.implicitWidth + 14
+                implicitWidth: 28
                 implicitHeight: 24
                 radius: Theme.radiusSmall
-                color: ShellState.activeMenu === "volume" ? Theme.accent : (volMouse.containsMouse ? Theme.surface : Theme.bgAlt)
-                border.width: 1
+                color: ShellState.activeMenu === "volume" ? Theme.accent : (volMouse.containsMouse ? Theme.surface : "transparent")
+                border.width: ShellState.activeMenu === "volume" || volMouse.containsMouse ? 1 : 0
                 border.color: ShellState.activeMenu === "volume" ? Theme.accent : Theme.border
 
                 Text {
-                    id: volText
                     anchors.centerIn: parent
-                    text: bar.volumeMuted ? "Mute" : ("Vol " + bar.volumeText)
+                    text: bar.volumeMuted || bar.volumePercent === 0 ? "\uf026" : (bar.volumePercent <= 50 ? "\uf027" : "\uf028")
                     color: ShellState.activeMenu === "volume" ? Theme.accentFg : (bar.volumeMuted ? Theme.fgMuted : Theme.fg)
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
+                    font.pixelSize: 13
                 }
 
                 MouseArea {
@@ -316,42 +277,54 @@ PanelWindow {
                 }
             }
 
-            // Battery Pill (only visible if a battery exists)
+            // Battery (only visible on laptops)
             Rectangle {
                 visible: bar.hasBattery
-                implicitWidth: batText.implicitWidth + 14
+                implicitWidth: batText.implicitWidth + 12
                 implicitHeight: 24
                 radius: Theme.radiusSmall
-                color: Theme.bgAlt
-                border.width: 1
-                border.color: Theme.border
+                color: "transparent"
 
                 Text {
                     id: batText
                     anchors.centerIn: parent
-                    text: "Bat " + bar.batteryText
+                    text: "\uf240 " + bar.batteryText
                     color: Theme.fg
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
                 }
             }
 
-            // Notifications Bell Pill
+            // Notifications Bell Icon
             Rectangle {
-                implicitWidth: notifText.implicitWidth + 14
+                implicitWidth: 28
                 implicitHeight: 24
                 radius: Theme.radiusSmall
-                color: ShellState.activeMenu === "notifications" ? Theme.accent : (notifMouse.containsMouse ? Theme.surface : Theme.bgAlt)
-                border.width: 1
+                color: ShellState.activeMenu === "notifications" ? Theme.accent : (notifMouse.containsMouse ? Theme.surface : "transparent")
+                border.width: ShellState.activeMenu === "notifications" || notifMouse.containsMouse ? 1 : 0
                 border.color: ShellState.activeMenu === "notifications" ? Theme.accent : Theme.border
 
                 Text {
-                    id: notifText
                     anchors.centerIn: parent
-                    text: ShellState.dnd ? "DND" : ("Notif" + (ShellState.notificationCount > 0 ? (" " + ShellState.notificationCount) : ""))
+                    text: ShellState.dnd ? "\uf1f6" : "\uf0f3"
                     color: ShellState.activeMenu === "notifications" ? Theme.accentFg : (ShellState.dnd ? Theme.fgMuted : Theme.fg)
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
+                    font.pixelSize: 13
+                }
+
+                // Subtle unread dot
+                Rectangle {
+                    visible: !ShellState.dnd && ShellState.notificationCount > 0 && ShellState.activeMenu !== "notifications"
+                    width: 5
+                    height: 5
+                    radius: 3
+                    color: Theme.accent
+                    anchors {
+                        top: parent.top
+                        right: parent.right
+                        topMargin: 4
+                        rightMargin: 5
+                    }
                 }
 
                 MouseArea {
@@ -363,21 +336,21 @@ PanelWindow {
                 }
             }
 
-            // Power Button
+            // Power Icon
             Rectangle {
-                implicitWidth: 26
+                implicitWidth: 28
                 implicitHeight: 24
                 radius: Theme.radiusSmall
-                color: ShellState.activeMenu === "power" ? Theme.accent : (powerMouse.containsMouse ? Theme.surface : Theme.bgAlt)
-                border.width: 1
+                color: ShellState.activeMenu === "power" ? Theme.accent : (powerMouse.containsMouse ? Theme.surface : "transparent")
+                border.width: ShellState.activeMenu === "power" || powerMouse.containsMouse ? 1 : 0
                 border.color: ShellState.activeMenu === "power" ? Theme.accent : Theme.border
 
                 Text {
                     anchors.centerIn: parent
-                    text: "⏻"
+                    text: "\uf011"
                     color: ShellState.activeMenu === "power" ? Theme.accentFg : Theme.fg
                     font.family: Theme.fontFamily
-                    font.pixelSize: 12
+                    font.pixelSize: 13
                 }
 
                 MouseArea {
