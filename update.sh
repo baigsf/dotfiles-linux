@@ -16,12 +16,6 @@ fi
 echo "==> Updating configs in $CONFIG_DIR"
 mkdir -p "$CONFIG_DIR/theme" "$LOCAL_BIN"
 
-# Preserve saved nwg-displays monitor layout across config updates
-SAVED_OUTPUTS=""
-SAVED_WORKSPACES=""
-[ -f "$CONFIG_DIR/sway/outputs" ] && SAVED_OUTPUTS="$(mktemp)" && cp "$CONFIG_DIR/sway/outputs" "$SAVED_OUTPUTS"
-[ -f "$CONFIG_DIR/sway/workspaces" ] && SAVED_WORKSPACES="$(mktemp)" && cp "$CONFIG_DIR/sway/workspaces" "$SAVED_WORKSPACES"
-
 for pair in \
     "config/sway:sway" \
     "config/quickshell:quickshell" \
@@ -37,16 +31,13 @@ for pair in \
     cp -R "$src" "$dst"
 done
 
-[ -n "$SAVED_OUTPUTS" ] && mv "$SAVED_OUTPUTS" "$CONFIG_DIR/sway/outputs"
-[ -n "$SAVED_WORKSPACES" ] && mv "$SAVED_WORKSPACES" "$CONFIG_DIR/sway/workspaces"
-
-for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files launch-displays; do
+for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files; do
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
 # Install wdisplays (official Fedora repo) if missing
 if ! command -v wdisplays >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; then
-    echo "==> Installing wdisplays (drag-and-drop monitor configurator)"
+    echo "==> Installing wdisplays (display manager GUI)"
     sudo dnf install -y wdisplays || true
 fi
 

@@ -165,9 +165,5 @@ exec swayidle -w \
     resume 'swaymsg "output * power on"' \
     before-sleep 'swaylock -f'
 
-# Saved monitor layout & workspace assignments (managed by nwg-displays)
-include ~/.config/sway/outputs
-include ~/.config/sway/workspaces
-
 # Optional user overrides (outside symlinked repo)
 include ~/.config/sway-local.conf
