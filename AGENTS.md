@@ -1,0 +1,15 @@
+# AGENTS.md
+
+## `update.sh` Rule (Important)
+- Whenever the user asks to add a fix, package, or one-off command to `update.sh`, **wipe any previous one-off fixes/migrations** from `update.sh` first.
+- Keep `update.sh` lean: only the core steps (`git pull`, copy configs & `bin/*`, save displays + reload Sway, reload Ghostty, restart QuickShell from `$HOME`) plus the **single new fix** being requested right now. Never accumulate historical one-off commands in `update.sh`.
+
+## Repo Conventions
+- **OS & Compositor**: Minimal Fedora Server running **vanilla Sway (Wayland)** + **QuickShell** (no X11, no i3).
+- **Packages**: Prefer official Fedora `dnf` repositories and Flathub (`flatpak`). Avoid community-submitted COPRs unless explicitly approved.
+- **Standalone install**: `install.sh` copies configs directly into `~/.config/` and `~/.local/bin/` (no symlinks back to the git repo) and creates standard home directories.
+- **Defaults**:
+  - Shell: `zsh` (`~/.zshrc`) with Starship + Zoxide (`--cmd cd`)
+  - Theme: `monochrome` by default (`theme-set` syncs QuickShell, Sway, Ghostty, and the QuickShell `greetd` greeter)
+  - Apps: `ghostty`, `nvim`, `helium`, `nautilus`, `imv`, `mpv`, `wdisplays`
+  - Firewall: keep Fedora's default `firewalld`
