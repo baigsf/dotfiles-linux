@@ -6,7 +6,7 @@ import ".."
 
 PanelWindow {
     id: launcher
-    readonly property bool isOpen: State.activeMenu === "launcher"
+    readonly property bool isOpen: ShellState.activeMenu === "launcher"
 
     visible: isOpen
     anchors {
@@ -19,6 +19,7 @@ PanelWindow {
 
     WlrLayershell.namespace: "quickshell:launcher"
     WlrLayershell.layer: WlrLayer.Overlay
+    exclusionMode: ExclusionMode.Ignore
     WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     property string query: ""
@@ -62,13 +63,13 @@ PanelWindow {
         const entry = filteredApps[idx]
         if (entry) {
             entry.execute()
-            State.close()
+            ShellState.close()
         }
     }
 
     MouseArea {
         anchors.fill: parent
-        onClicked: State.close()
+        onClicked: ShellState.close()
     }
 
     Rectangle {
@@ -121,7 +122,7 @@ PanelWindow {
                         text: launcher.query
                         onTextChanged: launcher.query = text
 
-                        Keys.onEscapePressed: State.close()
+                        Keys.onEscapePressed: ShellState.close()
                         Keys.onReturnPressed: launcher.launchSelected()
                         Keys.onEnterPressed: launcher.launchSelected()
                         Keys.onDownPressed: {

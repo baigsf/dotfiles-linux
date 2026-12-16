@@ -7,7 +7,7 @@ import ".."
 
 PanelWindow {
     id: defaultsMenu
-    readonly property bool isOpen: State.activeMenu === "defaults"
+    readonly property bool isOpen: ShellState.activeMenu === "defaults"
 
     visible: isOpen
     anchors {
@@ -20,6 +20,7 @@ PanelWindow {
 
     WlrLayershell.namespace: "quickshell:defaults"
     WlrLayershell.layer: WlrLayer.Overlay
+    exclusionMode: ExclusionMode.Ignore
     WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     property string currentTerminal: "ghostty"
@@ -105,7 +106,7 @@ PanelWindow {
 
     MouseArea {
         anchors.fill: parent
-        onClicked: State.close()
+        onClicked: ShellState.close()
     }
 
     Rectangle {
@@ -122,7 +123,7 @@ PanelWindow {
         Item {
             id: keyTrap
             focus: defaultsMenu.isOpen && !customTextInput.activeFocus
-            Keys.onEscapePressed: State.close()
+            Keys.onEscapePressed: ShellState.close()
         }
 
         ColumnLayout {
@@ -271,7 +272,7 @@ PanelWindow {
                         font.pixelSize: 12
                         text: defaultsMenu.customInput
                         onTextChanged: defaultsMenu.customInput = text
-                        Keys.onEscapePressed: State.close()
+                        Keys.onEscapePressed: ShellState.close()
                         Keys.onReturnPressed: defaultsMenu.applyDefault(defaultsMenu.activeCategory, text)
                         Keys.onEnterPressed: defaultsMenu.applyDefault(defaultsMenu.activeCategory, text)
 

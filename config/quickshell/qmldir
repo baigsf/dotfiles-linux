@@ -1,2 +1,2 @@
 singleton Theme 1.0 Theme.qml
-singleton State 1.0 State.qml
+singleton ShellState 1.0 ShellState.qml

@@ -6,7 +6,7 @@ import ".."
 
 PanelWindow {
     id: keybindsModal
-    readonly property bool isOpen: State.activeMenu === "keybinds"
+    readonly property bool isOpen: ShellState.activeMenu === "keybinds"
 
     visible: isOpen
     anchors {
@@ -19,6 +19,7 @@ PanelWindow {
 
     WlrLayershell.namespace: "quickshell:keybinds"
     WlrLayershell.layer: WlrLayer.Overlay
+    exclusionMode: ExclusionMode.Ignore
     WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     readonly property var bindings: [
@@ -52,7 +53,7 @@ PanelWindow {
 
     MouseArea {
         anchors.fill: parent
-        onClicked: State.close()
+        onClicked: ShellState.close()
     }
 
     Rectangle {
@@ -69,7 +70,7 @@ PanelWindow {
         Item {
             id: kbKeyTrap
             focus: keybindsModal.isOpen
-            Keys.onEscapePressed: State.close()
+            Keys.onEscapePressed: ShellState.close()
         }
 
         ColumnLayout {

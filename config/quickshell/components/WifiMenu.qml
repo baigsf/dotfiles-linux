@@ -7,7 +7,7 @@ import ".."
 
 PanelWindow {
     id: wifiMenu
-    readonly property bool isOpen: State.activeMenu === "wifi"
+    readonly property bool isOpen: ShellState.activeMenu === "wifi"
 
     visible: isOpen
     anchors {
@@ -20,6 +20,7 @@ PanelWindow {
 
     WlrLayershell.namespace: "quickshell:wifi"
     WlrLayershell.layer: WlrLayer.Overlay
+    exclusionMode: ExclusionMode.Ignore
     WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     property bool radioEnabled: true
@@ -173,7 +174,7 @@ PanelWindow {
 
     MouseArea {
         anchors.fill: parent
-        onClicked: State.close()
+        onClicked: ShellState.close()
     }
 
     Rectangle {
@@ -190,7 +191,7 @@ PanelWindow {
         Item {
             id: keyTrap
             focus: wifiMenu.isOpen && !wifiMenu.showPasswordPrompt
-            Keys.onEscapePressed: State.close()
+            Keys.onEscapePressed: ShellState.close()
         }
 
         ColumnLayout {

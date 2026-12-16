@@ -7,7 +7,7 @@ import ".."
 
 PanelWindow {
     id: omarchyMenu
-    readonly property bool isOpen: State.activeMenu === "omarchy"
+    readonly property bool isOpen: ShellState.activeMenu === "omarchy"
 
     visible: isOpen
     anchors {
@@ -20,6 +20,7 @@ PanelWindow {
 
     WlrLayershell.namespace: "quickshell:omarchy"
     WlrLayershell.layer: WlrLayer.Overlay
+    exclusionMode: ExclusionMode.Ignore
     WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     property string query: ""
@@ -74,19 +75,19 @@ PanelWindow {
         if (!item) return
 
         if (item.id === "screenshot") {
-            State.close()
+            ShellState.close()
             screenshotProc.running = true
         } else if (item.id === "reload") {
-            State.close()
+            ShellState.close()
             reloadSwayProc.running = true
         } else {
-            State.open(item.id)
+            ShellState.open(item.id)
         }
     }
 
     MouseArea {
         anchors.fill: parent
-        onClicked: State.close()
+        onClicked: ShellState.close()
     }
 
     Rectangle {
@@ -146,7 +147,7 @@ PanelWindow {
                     text: omarchyMenu.query
                     onTextChanged: omarchyMenu.query = text
 
-                    Keys.onEscapePressed: State.close()
+                    Keys.onEscapePressed: ShellState.close()
                     Keys.onReturnPressed: omarchyMenu.activateSelected()
                     Keys.onEnterPressed: omarchyMenu.activateSelected()
                     Keys.onDownPressed: {

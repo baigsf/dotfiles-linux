@@ -22,14 +22,14 @@ Scope {
             notification.tracked = true
             notifScope.updateCount()
 
-            if (!State.dnd) {
+            if (!ShellState.dnd) {
                 notifScope.pushToast(notification)
             }
         }
     }
 
     function updateCount() {
-        State.notificationCount = server.trackedNotifications.values.length
+        ShellState.notificationCount = server.trackedNotifications.values.length
     }
 
     function pushToast(notification) {
@@ -67,7 +67,7 @@ Scope {
     // -------------------------------------------------------------------------
     PanelWindow {
         id: toastOverlay
-        visible: notifScope.activeToasts.length > 0 && State.activeMenu !== "notifications"
+        visible: notifScope.activeToasts.length > 0 && ShellState.activeMenu !== "notifications"
 
         anchors {
             top: true
@@ -84,6 +84,7 @@ Scope {
 
         WlrLayershell.namespace: "quickshell:notifications-toast"
         WlrLayershell.layer: WlrLayer.Overlay
+    exclusionMode: ExclusionMode.Ignore
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
         ColumnLayout {
@@ -169,7 +170,7 @@ Scope {
     // -------------------------------------------------------------------------
     PanelWindow {
         id: notifDrawer
-        readonly property bool isOpen: State.activeMenu === "notifications"
+        readonly property bool isOpen: ShellState.activeMenu === "notifications"
 
         visible: isOpen
         anchors {
@@ -182,6 +183,7 @@ Scope {
 
         WlrLayershell.namespace: "quickshell:notifications"
         WlrLayershell.layer: WlrLayer.Overlay
+    exclusionMode: ExclusionMode.Ignore
         WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         onIsOpenChanged: {
@@ -193,7 +195,7 @@ Scope {
 
         MouseArea {
             anchors.fill: parent
-            onClicked: State.close()
+            onClicked: ShellState.close()
         }
 
         Rectangle {
@@ -216,7 +218,7 @@ Scope {
             Item {
                 id: drawerKeyTrap
                 focus: notifDrawer.isOpen
-                Keys.onEscapePressed: State.close()
+                Keys.onEscapePressed: ShellState.close()
             }
 
             ColumnLayout {
@@ -244,23 +246,23 @@ Scope {
                         implicitWidth: 52
                         implicitHeight: 24
                         radius: Theme.radiusSmall
-                        color: State.dnd ? Theme.accent : Theme.bgAlt
+                        color: ShellState.dnd ? Theme.accent : Theme.bgAlt
                         border.width: 1
-                        border.color: State.dnd ? Theme.accent : Theme.border
+                        border.color: ShellState.dnd ? Theme.accent : Theme.border
 
                         Text {
                             anchors.centerIn: parent
                             text: "DND"
-                            color: State.dnd ? Theme.accentFg : Theme.fg
+                            color: ShellState.dnd ? Theme.accentFg : Theme.fg
                             font.family: Theme.fontFamily
                             font.pixelSize: 10
-                            font.bold: State.dnd
+                            font.bold: ShellState.dnd
                         }
 
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: State.dnd = !State.dnd
+                            onClicked: ShellState.dnd = !ShellState.dnd
                         }
                     }
 

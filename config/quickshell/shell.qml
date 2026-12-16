@@ -32,16 +32,16 @@ ShellRoot {
     IpcHandler {
         target: "menu"
 
-        function toggleLauncher(): void { State.toggle("launcher") }
-        function toggleOmarchy(): void { State.toggle("omarchy") }
-        function toggleTheme(): void { State.toggle("theme") }
-        function toggleDefaults(): void { State.toggle("defaults") }
-        function toggleWifi(): void { State.toggle("wifi") }
-        function toggleBluetooth(): void { State.toggle("bluetooth") }
-        function toggleNotifications(): void { State.toggle("notifications") }
-        function togglePower(): void { State.toggle("power") }
-        function toggleKeybinds(): void { State.toggle("keybinds") }
-        function closeAll(): void { State.close() }
+        function toggleLauncher(): void { ShellState.toggle("launcher") }
+        function toggleOmarchy(): void { ShellState.toggle("omarchy") }
+        function toggleTheme(): void { ShellState.toggle("theme") }
+        function toggleDefaults(): void { ShellState.toggle("defaults") }
+        function toggleWifi(): void { ShellState.toggle("wifi") }
+        function toggleBluetooth(): void { ShellState.toggle("bluetooth") }
+        function toggleNotifications(): void { ShellState.toggle("notifications") }
+        function togglePower(): void { ShellState.toggle("power") }
+        function toggleKeybinds(): void { ShellState.toggle("keybinds") }
+        function closeAll(): void { ShellState.close() }
     }
 
     // IPC handler triggered by `theme-set` for instant palette reload

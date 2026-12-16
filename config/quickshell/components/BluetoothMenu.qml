@@ -7,7 +7,7 @@ import ".."
 
 PanelWindow {
     id: btMenu
-    readonly property bool isOpen: State.activeMenu === "bluetooth"
+    readonly property bool isOpen: ShellState.activeMenu === "bluetooth"
     readonly property var adapter: Bluetooth.defaultAdapter
 
     visible: isOpen
@@ -21,6 +21,7 @@ PanelWindow {
 
     WlrLayershell.namespace: "quickshell:bluetooth"
     WlrLayershell.layer: WlrLayer.Overlay
+    exclusionMode: ExclusionMode.Ignore
     WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     onIsOpenChanged: {
@@ -33,7 +34,7 @@ PanelWindow {
 
     MouseArea {
         anchors.fill: parent
-        onClicked: State.close()
+        onClicked: ShellState.close()
     }
 
     Rectangle {
@@ -50,7 +51,7 @@ PanelWindow {
         Item {
             id: btKeyTrap
             focus: btMenu.isOpen
-            Keys.onEscapePressed: State.close()
+            Keys.onEscapePressed: ShellState.close()
         }
 
         ColumnLayout {

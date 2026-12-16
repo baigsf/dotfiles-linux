@@ -105,14 +105,14 @@ PanelWindow {
                 implicitWidth: 26
                 implicitHeight: 24
                 radius: Theme.radiusSmall
-                color: State.activeMenu === "omarchy" ? Theme.accent : (omarchyMouse.containsMouse ? Theme.surface : "transparent")
+                color: ShellState.activeMenu === "omarchy" ? Theme.accent : (omarchyMouse.containsMouse ? Theme.surface : "transparent")
                 border.width: 1
-                border.color: State.activeMenu === "omarchy" ? Theme.accent : Theme.border
+                border.color: ShellState.activeMenu === "omarchy" ? Theme.accent : Theme.border
 
                 Text {
                     anchors.centerIn: parent
                     text: "◈"
-                    color: State.activeMenu === "omarchy" ? Theme.accentFg : Theme.fg
+                    color: ShellState.activeMenu === "omarchy" ? Theme.accentFg : Theme.fg
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
                     font.bold: true
@@ -123,7 +123,7 @@ PanelWindow {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: State.toggle("omarchy")
+                    onClicked: ShellState.toggle("omarchy")
                 }
             }
 
@@ -190,9 +190,9 @@ PanelWindow {
                 implicitWidth: themeRow.implicitWidth + 14
                 implicitHeight: 24
                 radius: Theme.radiusSmall
-                color: State.activeMenu === "theme" ? Theme.accent : (themeMouse.containsMouse ? Theme.surface : Theme.bgAlt)
+                color: ShellState.activeMenu === "theme" ? Theme.accent : (themeMouse.containsMouse ? Theme.surface : Theme.bgAlt)
                 border.width: 1
-                border.color: State.activeMenu === "theme" ? Theme.accent : Theme.border
+                border.color: ShellState.activeMenu === "theme" ? Theme.accent : Theme.border
 
                 Row {
                     id: themeRow
@@ -200,13 +200,13 @@ PanelWindow {
                     spacing: 5
                     Text {
                         text: "◐"
-                        color: State.activeMenu === "theme" ? Theme.accentFg : Theme.fg
+                        color: ShellState.activeMenu === "theme" ? Theme.accentFg : Theme.fg
                         font.family: Theme.fontFamily
                         font.pixelSize: 11
                     }
                     Text {
                         text: Theme.name
-                        color: State.activeMenu === "theme" ? Theme.accentFg : Theme.fg
+                        color: ShellState.activeMenu === "theme" ? Theme.accentFg : Theme.fg
                         font.family: Theme.fontFamily
                         font.pixelSize: 11
                     }
@@ -217,7 +217,7 @@ PanelWindow {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: State.toggle("theme")
+                    onClicked: ShellState.toggle("theme")
                 }
             }
 
@@ -226,15 +226,15 @@ PanelWindow {
                 implicitWidth: wifiText.implicitWidth + 14
                 implicitHeight: 24
                 radius: Theme.radiusSmall
-                color: State.activeMenu === "wifi" ? Theme.accent : (wifiMouse.containsMouse ? Theme.surface : Theme.bgAlt)
+                color: ShellState.activeMenu === "wifi" ? Theme.accent : (wifiMouse.containsMouse ? Theme.surface : Theme.bgAlt)
                 border.width: 1
-                border.color: State.activeMenu === "wifi" ? Theme.accent : Theme.border
+                border.color: ShellState.activeMenu === "wifi" ? Theme.accent : Theme.border
 
                 Text {
                     id: wifiText
                     anchors.centerIn: parent
                     text: bar.wifiConnected ? ("WiFi " + bar.wifiSsid) : "WiFi Off"
-                    color: State.activeMenu === "wifi" ? Theme.accentFg : (bar.wifiConnected ? Theme.fg : Theme.fgMuted)
+                    color: ShellState.activeMenu === "wifi" ? Theme.accentFg : (bar.wifiConnected ? Theme.fg : Theme.fgMuted)
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
                 }
@@ -244,7 +244,7 @@ PanelWindow {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: State.toggle("wifi")
+                    onClicked: ShellState.toggle("wifi")
                 }
             }
 
@@ -254,15 +254,15 @@ PanelWindow {
                 implicitWidth: btText.implicitWidth + 14
                 implicitHeight: 24
                 radius: Theme.radiusSmall
-                color: State.activeMenu === "bluetooth" ? Theme.accent : (btMouse.containsMouse ? Theme.surface : Theme.bgAlt)
+                color: ShellState.activeMenu === "bluetooth" ? Theme.accent : (btMouse.containsMouse ? Theme.surface : Theme.bgAlt)
                 border.width: 1
-                border.color: State.activeMenu === "bluetooth" ? Theme.accent : Theme.border
+                border.color: ShellState.activeMenu === "bluetooth" ? Theme.accent : Theme.border
 
                 Text {
                     id: btText
                     anchors.centerIn: parent
                     text: parent.btEnabled ? "BT On" : "BT Off"
-                    color: State.activeMenu === "bluetooth" ? Theme.accentFg : (parent.btEnabled ? Theme.fg : Theme.fgMuted)
+                    color: ShellState.activeMenu === "bluetooth" ? Theme.accentFg : (parent.btEnabled ? Theme.fg : Theme.fgMuted)
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
                 }
@@ -272,7 +272,7 @@ PanelWindow {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: State.toggle("bluetooth")
+                    onClicked: ShellState.toggle("bluetooth")
                 }
             }
 
@@ -328,15 +328,15 @@ PanelWindow {
                 implicitWidth: notifText.implicitWidth + 14
                 implicitHeight: 24
                 radius: Theme.radiusSmall
-                color: State.activeMenu === "notifications" ? Theme.accent : (notifMouse.containsMouse ? Theme.surface : Theme.bgAlt)
+                color: ShellState.activeMenu === "notifications" ? Theme.accent : (notifMouse.containsMouse ? Theme.surface : Theme.bgAlt)
                 border.width: 1
-                border.color: State.activeMenu === "notifications" ? Theme.accent : Theme.border
+                border.color: ShellState.activeMenu === "notifications" ? Theme.accent : Theme.border
 
                 Text {
                     id: notifText
                     anchors.centerIn: parent
-                    text: State.dnd ? "DND" : ("Notif" + (State.notificationCount > 0 ? (" " + State.notificationCount) : ""))
-                    color: State.activeMenu === "notifications" ? Theme.accentFg : (State.dnd ? Theme.fgMuted : Theme.fg)
+                    text: ShellState.dnd ? "DND" : ("Notif" + (ShellState.notificationCount > 0 ? (" " + ShellState.notificationCount) : ""))
+                    color: ShellState.activeMenu === "notifications" ? Theme.accentFg : (ShellState.dnd ? Theme.fgMuted : Theme.fg)
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
                 }
@@ -346,7 +346,7 @@ PanelWindow {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: State.toggle("notifications")
+                    onClicked: ShellState.toggle("notifications")
                 }
             }
 
@@ -355,14 +355,14 @@ PanelWindow {
                 implicitWidth: 26
                 implicitHeight: 24
                 radius: Theme.radiusSmall
-                color: State.activeMenu === "power" ? Theme.accent : (powerMouse.containsMouse ? Theme.surface : Theme.bgAlt)
+                color: ShellState.activeMenu === "power" ? Theme.accent : (powerMouse.containsMouse ? Theme.surface : Theme.bgAlt)
                 border.width: 1
-                border.color: State.activeMenu === "power" ? Theme.accent : Theme.border
+                border.color: ShellState.activeMenu === "power" ? Theme.accent : Theme.border
 
                 Text {
                     anchors.centerIn: parent
                     text: "⏻"
-                    color: State.activeMenu === "power" ? Theme.accentFg : Theme.fg
+                    color: ShellState.activeMenu === "power" ? Theme.accentFg : Theme.fg
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
                 }
@@ -372,7 +372,7 @@ PanelWindow {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: State.toggle("power")
+                    onClicked: ShellState.toggle("power")
                 }
             }
         }

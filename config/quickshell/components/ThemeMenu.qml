@@ -7,7 +7,7 @@ import ".."
 
 PanelWindow {
     id: themeMenu
-    readonly property bool isOpen: State.activeMenu === "theme"
+    readonly property bool isOpen: ShellState.activeMenu === "theme"
 
     visible: isOpen
     anchors {
@@ -20,6 +20,7 @@ PanelWindow {
 
     WlrLayershell.namespace: "quickshell:theme"
     WlrLayershell.layer: WlrLayer.Overlay
+    exclusionMode: ExclusionMode.Ignore
     WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     property string query: ""
@@ -73,12 +74,12 @@ PanelWindow {
         if (!t) return
         pendingThemeId = t.id
         applyThemeProc.running = true
-        State.close()
+        ShellState.close()
     }
 
     MouseArea {
         anchors.fill: parent
-        onClicked: State.close()
+        onClicked: ShellState.close()
     }
 
     Rectangle {
@@ -135,7 +136,7 @@ PanelWindow {
                     text: themeMenu.query
                     onTextChanged: themeMenu.query = text
 
-                    Keys.onEscapePressed: State.close()
+                    Keys.onEscapePressed: ShellState.close()
                     Keys.onReturnPressed: themeMenu.applySelected()
                     Keys.onEnterPressed: themeMenu.applySelected()
                     Keys.onDownPressed: {

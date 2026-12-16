@@ -7,7 +7,7 @@ import ".."
 
 PanelWindow {
     id: powerMenu
-    readonly property bool isOpen: State.activeMenu === "power"
+    readonly property bool isOpen: ShellState.activeMenu === "power"
 
     visible: isOpen
     anchors {
@@ -20,6 +20,7 @@ PanelWindow {
 
     WlrLayershell.namespace: "quickshell:power"
     WlrLayershell.layer: WlrLayer.Overlay
+    exclusionMode: ExclusionMode.Ignore
     WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     property int selectedIndex: 0
@@ -49,13 +50,13 @@ PanelWindow {
         const action = actions[selectedIndex]
         if (!action) return
         pendingCmd = action.cmd
-        State.close()
+        ShellState.close()
         powerProc.running = true
     }
 
     MouseArea {
         anchors.fill: parent
-        onClicked: State.close()
+        onClicked: ShellState.close()
     }
 
     Rectangle {
@@ -72,7 +73,7 @@ PanelWindow {
         Item {
             id: keyFocusItem
             focus: powerMenu.isOpen
-            Keys.onEscapePressed: State.close()
+            Keys.onEscapePressed: ShellState.close()
             Keys.onReturnPressed: powerMenu.runSelected()
             Keys.onEnterPressed: powerMenu.runSelected()
             Keys.onDownPressed: powerMenu.selectedIndex = (powerMenu.selectedIndex + 1) % powerMenu.actions.length
