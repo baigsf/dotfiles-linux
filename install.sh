@@ -230,6 +230,9 @@ install_flatpaks() {
         it.mijorus.gearlever \
         org.localsend.localsend_app || warn "Some Flatpak apps failed to install"
 
+    # Enforce dark mode inside all Flatpak sandboxes (Zen Browser, Gear Lever, etc.)
+    flatpak override --user --env=GTK_THEME=Adwaita:dark || true
+
     # Open LocalSend LAN discovery/transfer port (53317 TCP/UDP) in firewalld
     if command -v firewall-cmd >/dev/null 2>&1 && systemctl is-active --quiet firewalld; then
         log "Opening LocalSend port 53317 (TCP/UDP) in firewalld"

@@ -38,14 +38,16 @@ for helper in theme-set defaults-set launch-terminal launch-editor launch-browse
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
-# Install Zen Browser (Flathub) if missing and apply default browser/PDF MIME handlers
+# Force dark mode for Zen Browser & all Flatpak apps via GTK_THEME + portal Settings
 if command -v flatpak >/dev/null 2>&1; then
-    if ! flatpak info app.zen_browser.zen >/dev/null 2>&1; then
-        echo "==> Installing Zen Browser (Flathub: app.zen_browser.zen)"
-        flatpak install -y --noninteractive flathub app.zen_browser.zen || true
-    fi
+    echo "==> Enforcing dark mode for Flatpak apps (Zen Browser, etc.)"
+    flatpak override --user --env=GTK_THEME=Adwaita:dark || true
 fi
-"$LOCAL_BIN/defaults-set" --apply || true
+if command -v gsettings >/dev/null 2>&1; then
+    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
+    gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' 2>/dev/null || true
+fi
+systemctl --user restart xdg-desktop-portal-gtk xdg-desktop-portal 2>/dev/null || true
 
 # Reload Sway (preserving current monitor layout & Hz)
 if [ -z "${SWAYSOCK:-}" ]; then
