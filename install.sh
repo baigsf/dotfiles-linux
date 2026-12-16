@@ -136,7 +136,7 @@ install_packages() {
         pkgs+=(greetd greetd-selinux)
     fi
 
-    sudo dnf install -y --skip-unavailable "${pkgs[@]}"
+    sudo dnf install -y --skip-unavailable --exclude=foot "${pkgs[@]}"
 }
 
 # -----------------------------------------------------------------------------

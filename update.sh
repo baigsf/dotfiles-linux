@@ -35,6 +35,13 @@ for helper in theme-set defaults-set launch-terminal launch-editor launch-browse
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
+# Remove leftover foot terminal if installed (Sway pulls it in as a weak dep)
+if command -v foot >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; then
+    echo "==> Removing foot terminal"
+    sudo dnf remove -y foot || true
+fi
+rm -rf "$CONFIG_DIR/foot"
+
 # Remove leftover nwg-displays if previously installed
 if [ -e /usr/bin/nwg-displays ] || [ -e /usr/local/bin/nwg-displays ] || [ -e /usr/share/applications/nwg-displays.desktop ]; then
     echo "==> Removing leftover nwg-displays"
