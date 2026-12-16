@@ -167,19 +167,6 @@ PanelWindow {
         // Spacer
         Item { Layout.fillWidth: true }
 
-        // Center: Date & Time
-        Text {
-            Layout.alignment: Qt.AlignVCenter
-            text: Qt.formatDateTime(clock.date, "ddd MMM d  HH:mm")
-            color: Theme.fg
-            font.family: Theme.fontFamily
-            font.pixelSize: 12
-            font.bold: true
-        }
-
-        // Spacer
-        Item { Layout.fillWidth: true }
-
         // Right: Theme, Wi-Fi, Bluetooth, Volume, Battery, Notifications, Power
         RowLayout {
             Layout.alignment: Qt.AlignVCenter
@@ -376,5 +363,15 @@ PanelWindow {
                 }
             }
         }
+    }
+
+    // True center clock (independent of left/right pill widths)
+    Text {
+        anchors.centerIn: parent
+        text: Qt.formatDateTime(clock.date, "ddd MMM d  HH:mm")
+        color: Theme.fg
+        font.family: Theme.fontFamily
+        font.pixelSize: 12
+        font.bold: true
     }
 }

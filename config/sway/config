@@ -11,10 +11,10 @@ set $term ~/.local/bin/launch-terminal
 font pango:JetBrainsMono Nerd Font 10
 default_border pixel 2
 default_floating_border pixel 2
-gaps inner 8
-gaps outer 4
-smart_gaps on
-smart_borders on
+gaps inner 10
+gaps outer 6
+smart_gaps off
+smart_borders off
 
 # Theme colors & wallpaper (managed by `theme-set`)
 include ~/.config/theme/current/sway.conf
