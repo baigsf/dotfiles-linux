@@ -24,6 +24,7 @@ for pair in \
     "config/gtk-3.0:gtk-3.0" \
     "config/gtk-4.0:gtk-4.0" \
     "config/swaylock:swaylock" \
+    "config/imv:imv" \
     "config/xdg-desktop-portal:xdg-desktop-portal" \
     "config/starship.toml:starship.toml" \
     "nvim:nvim" \
@@ -49,6 +50,15 @@ rm -rf "$CONFIG_DIR/foot"
 if [ -e /usr/bin/nwg-displays ] || [ -e /usr/local/bin/nwg-displays ] || [ -e /usr/share/applications/nwg-displays.desktop ]; then
     echo "==> Removing leftover nwg-displays"
     sudo rm -rf /usr/bin/nwg-displays /usr/local/bin/nwg-displays /usr/share/applications/nwg-displays.desktop /usr/share/pixmaps/nwg-displays.svg /usr/lib/python*/site-packages/nwg_displays* 2>/dev/null || true
+fi
+
+# Ensure minimal image viewer (imv) is installed and set as default for images
+if ! command -v imv >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; then
+    echo "==> Installing imv (minimal Wayland image viewer)"
+    sudo dnf install -y imv || true
+fi
+if command -v xdg-mime >/dev/null 2>&1 && command -v imv >/dev/null 2>&1; then
+    xdg-mime default imv.desktop image/png image/jpeg image/webp image/gif image/bmp image/svg+xml 2>/dev/null || true
 fi
 
 # Ensure screenshot tools (grim, slurp, wl-clipboard) are installed

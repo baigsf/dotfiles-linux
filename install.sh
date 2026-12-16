@@ -104,6 +104,7 @@ install_packages() {
         gvfs-smb
         mpv
         ffmpeg
+        imv
         discord
 
         # Wayland utilities & Flatpak
@@ -326,6 +327,7 @@ install_dotfiles() {
     copy_item "$REPO_DIR/config/gtk-3.0"    "$CONFIG_DIR/gtk-3.0"
     copy_item "$REPO_DIR/config/gtk-4.0"    "$CONFIG_DIR/gtk-4.0"
     copy_item "$REPO_DIR/config/swaylock"   "$CONFIG_DIR/swaylock"
+    copy_item "$REPO_DIR/config/imv"        "$CONFIG_DIR/imv"
     copy_item "$REPO_DIR/config/xdg-desktop-portal" "$CONFIG_DIR/xdg-desktop-portal"
     copy_item "$REPO_DIR/config/starship.toml" "$CONFIG_DIR/starship.toml"
     copy_item "$REPO_DIR/nvim"              "$CONFIG_DIR/nvim"
@@ -370,6 +372,10 @@ install_dotfiles() {
     if command -v gsettings >/dev/null 2>&1; then
         gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
         gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' 2>/dev/null || true
+    fi
+
+    if command -v xdg-mime >/dev/null 2>&1 && command -v imv >/dev/null 2>&1; then
+        xdg-mime default imv.desktop image/png image/jpeg image/webp image/gif image/bmp image/svg+xml 2>/dev/null || true
     fi
 
     log "Applying default theme: $DEFAULT_THEME"

@@ -1,0 +1,4 @@
+[options]
+background = 0a0a0a
+overlay = false
+scale = shrink
