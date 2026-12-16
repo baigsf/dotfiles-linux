@@ -72,6 +72,10 @@ install_packages() {
         swayidle
         xdg-desktop-portal
         xdg-desktop-portal-wlr
+        xdg-desktop-portal-gtk
+        gsettings-desktop-schemas
+        adwaita-icon-theme
+        gnome-themes-extra
         mesa-dri-drivers
         mesa-vulkan-drivers
         qt6-qtwayland
@@ -259,6 +263,8 @@ install_dotfiles() {
     copy_item "$REPO_DIR/config/quickshell" "$CONFIG_DIR/quickshell"
     copy_item "$REPO_DIR/config/ghostty"    "$CONFIG_DIR/ghostty"
     copy_item "$REPO_DIR/config/defaults"   "$CONFIG_DIR/defaults"
+    copy_item "$REPO_DIR/config/gtk-3.0"    "$CONFIG_DIR/gtk-3.0"
+    copy_item "$REPO_DIR/config/gtk-4.0"    "$CONFIG_DIR/gtk-4.0"
     copy_item "$REPO_DIR/nvim"              "$CONFIG_DIR/nvim"
     copy_item "$REPO_DIR/themes"            "$CONFIG_DIR/theme/themes"
 
@@ -276,6 +282,11 @@ install_dotfiles() {
         if ! grep -q 'defaults/env\.sh' "$HOME/.bashrc"; then
             printf '[ -f "$HOME/.config/defaults/env.sh" ] && source "$HOME/.config/defaults/env.sh"\n' >> "$HOME/.bashrc"
         fi
+    fi
+
+    if command -v gsettings >/dev/null 2>&1; then
+        gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' 2>/dev/null || true
     fi
 
     log "Applying default theme: $DEFAULT_THEME"

@@ -21,6 +21,8 @@ for pair in \
     "config/quickshell:quickshell" \
     "config/ghostty:ghostty" \
     "config/defaults:defaults" \
+    "config/gtk-3.0:gtk-3.0" \
+    "config/gtk-4.0:gtk-4.0" \
     "nvim:nvim" \
     "themes:theme/themes"; do
     src="$REPO_DIR/${pair%%:*}"
@@ -32,6 +34,12 @@ done
 for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files; do
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
+
+# Enforce system-wide dark mode for GTK3/GTK4/libadwaita (Nautilus, browsers, etc.)
+if command -v gsettings >/dev/null 2>&1; then
+    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
+    gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' 2>/dev/null || true
+fi
 
 # Update QuickShell greeter only if installed and changed
 if [ -d /etc/greetd/quickshell ]; then
