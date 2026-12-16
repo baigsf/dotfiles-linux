@@ -1,6 +1,7 @@
 # AGENTS.md
 
-## `update.sh` Rule (Important)
+## `update.sh` & `install.sh` Rules (Important)
+- Whenever the user asks to add a fix, package, or configuration change, **always apply it to `install.sh` as well** (not just `update.sh`), so fresh Fedora Server installs stay 100% in sync.
 - Whenever the user asks to add a fix, package, or one-off command to `update.sh`, **wipe any previous one-off fixes/migrations** from `update.sh` first.
 - Keep `update.sh` lean: only the core steps (`git pull`, copy configs & `bin/*`, save displays + reload Sway, reload Ghostty, restart QuickShell from `$HOME`) plus the **single new fix** being requested right now. Never accumulate historical one-off commands in `update.sh`.
 
