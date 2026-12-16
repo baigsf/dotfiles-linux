@@ -38,9 +38,6 @@ for helper in theme-set defaults-set launch-terminal launch-editor launch-browse
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
-# Reset blank login keyring so PAM recreates it with your login password on next login
-rm -f "$HOME/.local/share/keyrings/login.keyring" "$HOME/.local/share/keyrings/default"
-
 # Reload Sway (preserving current monitor layout & Hz)
 if [ -z "${SWAYSOCK:-}" ]; then
     SWAYSOCK="$(find "/run/user/$(id -u)" -maxdepth 1 -name 'sway-ipc.*.sock' 2>/dev/null | head -n 1 || true)"
@@ -58,7 +55,7 @@ if command -v quickshell >/dev/null 2>&1; then
     echo "==> Restarting QuickShell"
     pkill -x quickshell 2>/dev/null || true
     sleep 0.3
-    nohup quickshell >/dev/null 2>&1 &
+    (cd "$HOME" && nohup quickshell >/dev/null 2>&1 &)
     disown || true
 fi
 
