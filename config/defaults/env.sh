@@ -1,4 +1,4 @@
-# Export user defaults for interactive shells (sourced from ~/.bashrc)
+# Export user defaults for interactive shells (sourced from ~/.zshrc)
 _DEFAULTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/defaults/defaults.conf"
 if [ -f "$_DEFAULTS_FILE" ]; then
     # shellcheck disable=SC1090

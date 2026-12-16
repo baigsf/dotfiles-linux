@@ -85,6 +85,7 @@ install_packages() {
 
         # Apps: Terminal, Editor, Browser, File Manager (Omarchy-style), Media, Comms
         ghostty
+        zsh
         neovim
         ripgrep
         fd-find
@@ -308,15 +309,28 @@ install_dotfiles() {
         echo "  installed $LOCAL_BIN/$helper"
     done
 
-    # Ensure ~/.local/bin is in PATH and defaults env is sourced for bash
-    if [ -f "$HOME/.bashrc" ]; then
-        if ! grep -q '\.local/bin' "$HOME/.bashrc"; then
-            printf '\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$HOME/.bashrc"
-        fi
-        if ! grep -q 'defaults/env\.sh' "$HOME/.bashrc"; then
-            printf '[ -f "$HOME/.config/defaults/env.sh" ] && source "$HOME/.config/defaults/env.sh"\n' >> "$HOME/.bashrc"
+    # Set zsh as default login shell
+    if command -v zsh >/dev/null 2>&1; then
+        local zsh_path
+        zsh_path="$(command -v zsh)"
+        if [ "${SHELL:-}" != "$zsh_path" ]; then
+            log "Setting default shell to $zsh_path"
+            sudo usermod -s "$zsh_path" "$USER" || chsh -s "$zsh_path" || true
         fi
     fi
+
+    # Ensure ~/.local/bin is in PATH and defaults env is sourced in ~/.zshrc (default) and ~/.bashrc
+    touch "$HOME/.zshrc"
+    for rc in "$HOME/.zshrc" "$HOME/.bashrc"; do
+        if [ -f "$rc" ]; then
+            if ! grep -q '\.local/bin' "$rc"; then
+                printf '\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$rc"
+            fi
+            if ! grep -q 'defaults/env\.sh' "$rc"; then
+                printf '[ -f "$HOME/.config/defaults/env.sh" ] && source "$HOME/.config/defaults/env.sh"\n' >> "$rc"
+            fi
+        fi
+    done
 
     if command -v gsettings >/dev/null 2>&1; then
         gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true

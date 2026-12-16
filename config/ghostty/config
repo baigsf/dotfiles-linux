@@ -1,5 +1,5 @@
 # Ghostty Configuration — themed via Omarchy-style `theme-set`
-font-family = JetBrainsMono Nerd Font
+font-family = JetBrainsMono Nerd Font Mono
 font-size = 11
 
 window-decoration = false

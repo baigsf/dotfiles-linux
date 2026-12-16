@@ -94,6 +94,29 @@ if command -v flatpak >/dev/null 2>&1; then
     done
 fi
 
+# Ensure zsh is installed, set as default shell, and ~/.zshrc sources defaults/env.sh
+if ! command -v zsh >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; then
+    echo "==> Installing zsh"
+    sudo dnf install -y zsh || true
+fi
+if command -v zsh >/dev/null 2>&1; then
+    zsh_path="$(command -v zsh)"
+    if [ "$(getent passwd "$USER" | cut -d: -f7)" != "$zsh_path" ]; then
+        echo "==> Setting default shell to $zsh_path"
+        sudo usermod -s "$zsh_path" "$USER" || true
+    fi
+fi
+touch "$HOME/.zshrc"
+if ! grep -q '\.local/bin' "$HOME/.zshrc"; then
+    printf '\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$HOME/.zshrc"
+fi
+if ! grep -q 'defaults/env\.sh' "$HOME/.zshrc"; then
+    printf '[ -f "$HOME/.config/defaults/env.sh" ] && source "$HOME/.config/defaults/env.sh"\n' >> "$HOME/.zshrc"
+fi
+
+# Live-reload open Ghostty windows for font/config changes
+pkill -SIGUSR2 ghostty 2>/dev/null || true
+
 # Enforce system-wide dark mode for GTK3/GTK4/libadwaita (Nautilus, browsers, etc.)
 if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
