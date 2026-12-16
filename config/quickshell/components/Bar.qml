@@ -364,13 +364,32 @@ PanelWindow {
         }
     }
 
-    // True center clock (12-hour format, independent of left/right pill widths)
-    Text {
+    // True center clock (12-hour format, clickable to open calendar)
+    Rectangle {
         anchors.centerIn: parent
-        text: Qt.formatDateTime(clock.date, "ddd MMM d  h:mm AP")
-        color: Theme.fg
-        font.family: Theme.fontFamily
-        font.pixelSize: 12
-        font.bold: true
+        implicitWidth: clockText.implicitWidth + 16
+        implicitHeight: 24
+        radius: Theme.radiusSmall
+        color: ShellState.activeMenu === "calendar" ? Theme.accent : (clockMouse.containsMouse ? Theme.surface : "transparent")
+        border.width: ShellState.activeMenu === "calendar" || clockMouse.containsMouse ? 1 : 0
+        border.color: ShellState.activeMenu === "calendar" ? Theme.accent : Theme.border
+
+        Text {
+            id: clockText
+            anchors.centerIn: parent
+            text: Qt.formatDateTime(clock.date, "ddd MMM d  h:mm AP")
+            color: ShellState.activeMenu === "calendar" ? Theme.accentFg : Theme.fg
+            font.family: Theme.fontFamily
+            font.pixelSize: 12
+            font.bold: true
+        }
+
+        MouseArea {
+            id: clockMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: ShellState.toggle("calendar")
+        }
     }
 }
