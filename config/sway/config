@@ -13,7 +13,7 @@ default_border none
 default_floating_border none
 for_window [app_id=".*"] border none
 for_window [class=".*"] border none
-for_window [app_id="wdisplays"] floating enable
+for_window [app_id="nwg-displays"] floating enable
 gaps inner 10
 gaps outer 6
 smart_gaps off
@@ -164,6 +164,10 @@ exec swayidle -w \
     timeout 900 'swaymsg "output * power off"' \
     resume 'swaymsg "output * power on"' \
     before-sleep 'swaylock -f'
+
+# Saved monitor layout & workspace assignments (managed by nwg-displays)
+include ~/.config/sway/outputs
+include ~/.config/sway/workspaces
 
 # Optional user overrides (outside symlinked repo)
 include ~/.config/sway-local.conf

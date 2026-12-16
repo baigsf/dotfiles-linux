@@ -102,8 +102,16 @@ install_packages() {
         mpv
         ffmpeg
 
-        # Wayland utilities
-        wdisplays
+        # Wayland utilities & nwg-displays (official Fedora deps)
+        gtk3
+        gtk-layer-shell
+        python3
+        python3-gobject
+        python3-i3ipc
+        python3-setuptools
+        python3-wheel
+        python3-pip
+        wlr-randr
         grim
         slurp
         wl-clipboard
@@ -161,6 +169,26 @@ install_nerd_font() {
         rm -f "$tmp_zip"
         warn "Could not download JetBrainsMono Nerd Font (offline?). Falling back to system JetBrains Mono."
     fi
+}
+
+# -----------------------------------------------------------------------------
+# 2b. Install nwg-displays (official upstream drag-and-drop monitor arranger)
+# -----------------------------------------------------------------------------
+install_nwg_displays() {
+    if command -v nwg-displays >/dev/null 2>&1; then
+        log "nwg-displays already installed"
+        return
+    fi
+
+    log "Installing nwg-displays from official upstream (nwg-piotr/nwg-displays)"
+    local tmp_dir
+    tmp_dir="$(mktemp -d /tmp/nwg-displays-XXXXXX)"
+    if git clone --depth 1 "https://github.com/nwg-piotr/nwg-displays.git" "$tmp_dir"; then
+        (cd "$tmp_dir" && sudo ./install.sh) || warn "nwg-displays install failed"
+    else
+        warn "Could not clone nwg-displays (offline?)"
+    fi
+    rm -rf "$tmp_dir"
 }
 
 # -----------------------------------------------------------------------------
@@ -300,6 +328,7 @@ install_dotfiles() {
 if [ "$DOTFILES_ONLY" = false ]; then
     install_packages
     install_nerd_font
+    install_nwg_displays
     configure_services
 fi
 
