@@ -310,6 +310,36 @@ PanelWindow {
                             }
                         }
 
+                        // Forget / Remove button for paired devices (fixes br-connection-key-missing)
+                        Rectangle {
+                            visible: modelData.paired
+                            implicitWidth: 26
+                            implicitHeight: 26
+                            radius: Theme.radiusSmall
+                            color: remMouse.containsMouse ? Theme.surface : Theme.bgAlt
+                            border.width: 1
+                            border.color: Theme.border
+                            opacity: btMenu.busy ? 0.6 : 1.0
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "✕"
+                                color: Theme.fgMuted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 10
+                            }
+
+                            MouseArea {
+                                id: remMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    btMenu.runAction("Forgetting " + modelData.name + "...", "bluetoothctl remove '" + modelData.mac + "'")
+                                }
+                            }
+                        }
+
                         Rectangle {
                             implicitWidth: 88
                             implicitHeight: 26
@@ -367,7 +397,7 @@ PanelWindow {
                     color: Theme.fgMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 10
-                    elide: Text.ElideRight
+                    wrapMode: Text.Wrap
                 }
                 Text {
                     text: "Esc Close"
