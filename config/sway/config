@@ -13,7 +13,6 @@ default_border none
 default_floating_border none
 for_window [app_id=".*"] border none
 for_window [class=".*"] border none
-for_window [app_id="wdisplays"] floating enable
 gaps inner 10
 gaps outer 6
 smart_gaps off
