@@ -82,6 +82,13 @@ install_packages() {
         # Apps: Terminal, Editor, Browser, File Manager (Omarchy-style), Media
         ghostty
         neovim
+        ripgrep
+        fd-find
+        gcc
+        gcc-c++
+        make
+        nodejs
+        npm
         helium-bin
         nautilus
         gvfs
@@ -217,6 +224,7 @@ link_dotfiles() {
     link_item "$REPO_DIR/config/quickshell" "$CONFIG_DIR/quickshell"
     link_item "$REPO_DIR/config/ghostty"    "$CONFIG_DIR/ghostty"
     link_item "$REPO_DIR/config/defaults"   "$CONFIG_DIR/defaults"
+    link_item "$REPO_DIR/nvim"              "$CONFIG_DIR/nvim"
     link_item "$REPO_DIR/themes"            "$CONFIG_DIR/theme/themes"
 
     for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files; do
