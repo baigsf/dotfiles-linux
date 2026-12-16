@@ -12,5 +12,5 @@
 - **Defaults**:
   - Shell: `zsh` (`~/.zshrc`) with Starship + Zoxide (`--cmd cd`)
   - Theme: `monochrome` by default (`theme-set` syncs QuickShell, Sway, Ghostty, and the QuickShell `greetd` greeter)
-  - Apps: `ghostty`, `nvim`, `helium`, `nautilus`, `imv`, `mpv`, `wdisplays`
+  - Apps: `ghostty`, `nvim`, `helium`, `nautilus`, `imv`, `celluloid`, `wdisplays`
   - Firewall: keep Fedora's default `firewalld`

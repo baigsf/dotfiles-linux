@@ -104,7 +104,7 @@ install_packages() {
         gvfs
         gvfs-mtp
         gvfs-smb
-        mpv
+        celluloid
         ffmpeg
         imv
         discord

@@ -11,7 +11,7 @@ TERMINAL="ghostty"
 EDITOR="nvim"
 BROWSER="helium"
 FILE_MANAGER="nautilus"
-VIDEO_PLAYER="mpv"
+VIDEO_PLAYER="celluloid"
 IMAGE_VIEWER="imv"
 PDF_VIEWER="helium"
 EOF
@@ -51,6 +51,7 @@ resolve_desktop() {
 
     case "$app" in
         *.desktop) candidates=("$app") ;;
+        celluloid) candidates=("io.github.celluloid_player.Celluloid.desktop" "celluloid.desktop") ;;
         mpv)       candidates=("mpv.desktop") ;;
         vlc)       candidates=("vlc.desktop" "org.videolan.VLC.desktop") ;;
         imv)       candidates=("imv.desktop") ;;
@@ -117,7 +118,7 @@ apply_mime_family() {
 apply_all_mimes() {
     # shellcheck disable=SC1090
     source "$DEFAULTS_FILE"
-    apply_mime_family "VIDEO_PLAYER" "${VIDEO_PLAYER:-mpv}"
+    apply_mime_family "VIDEO_PLAYER" "${VIDEO_PLAYER:-celluloid}"
     apply_mime_family "IMAGE_VIEWER" "${IMAGE_VIEWER:-imv}"
     apply_mime_family "PDF_VIEWER"   "${PDF_VIEWER:-helium}"
     apply_mime_family "FILE_MANAGER" "${FILE_MANAGER:-nautilus}"

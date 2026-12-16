@@ -27,7 +27,7 @@ PanelWindow {
     property string currentEditor: "nvim"
     property string currentBrowser: "helium"
     property string currentFileManager: "nautilus"
-    property string currentVideo: "mpv"
+    property string currentVideo: "celluloid"
     property string currentImage: "imv"
     property string currentPdf: "helium"
 
@@ -46,7 +46,7 @@ PanelWindow {
         { key: "editor",       label: "Text Editor",              presets: ["nvim", "vim", "hx", "nano", "code", "zed"] },
         { key: "browser",      label: "Browser",                  presets: ["helium", "firefox", "chromium", "brave-browser", "zen-browser"] },
         { key: "file_manager", label: "File Manager",             presets: ["nautilus", "yazi", "ranger", "lf", "thunar"] },
-        { key: "video",        label: "Video (mp4, mkv, webm…)",  presets: ["mpv", "vlc"] },
+        { key: "video",        label: "Video (mp4, mkv, webm…)",  presets: ["celluloid", "mpv", "vlc"] },
         { key: "image",        label: "Images (png, jpg, webp…)", presets: ["imv", "loupe", "helium"] },
         { key: "pdf",          label: "PDF Documents",            presets: ["helium", "firefox", "zathura", "evince", "okular"] }
     ]
