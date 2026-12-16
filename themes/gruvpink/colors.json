@@ -1,0 +1,18 @@
+{
+  "name": "GruvPink",
+  "id": "gruvpink",
+  "bg": "#131313",
+  "bg_alt": "#1a1a1f",
+  "surface": "#252530",
+  "border": "#434353",
+  "fg": "#f5f5d0",
+  "fg_muted": "#a1a2a7",
+  "accent": "#EA90A8",
+  "accent_fg": "#131313",
+  "secondary": "#b8557d",
+  "green": "#a6b2c7",
+  "yellow": "#f5f5d0",
+  "red": "#EA90A8",
+  "cyan": "#919ab7",
+  "wallpaper": "#0a0a0a"
+}

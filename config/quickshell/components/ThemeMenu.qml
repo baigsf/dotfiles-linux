@@ -29,6 +29,7 @@ PanelWindow {
 
     readonly property var themes: [
         { id: "monochrome",       name: "Monochrome",       swatches: ["#0a0a0a", "#1f1f1f", "#8a8a8a", "#ffffff"] },
+        { id: "gruvpink",         name: "GruvPink",         swatches: ["#131313", "#EA90A8", "#b8557d", "#f5f5d0"] },
         { id: "tokyo-night",      name: "Tokyo Night",      swatches: ["#1a1b26", "#7aa2f7", "#bb9af7", "#9ece6a"] },
         { id: "gruvbox",          name: "Gruvbox",          swatches: ["#282828", "#d79921", "#cc241d", "#98971a"] },
         { id: "catppuccin-mocha", name: "Catppuccin Mocha", swatches: ["#1e1e2e", "#cba6f7", "#89b4fa", "#a6e3a1"] },
