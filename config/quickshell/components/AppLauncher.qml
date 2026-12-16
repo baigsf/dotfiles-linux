@@ -180,19 +180,37 @@ PanelWindow {
                         anchors.fill: parent
                         anchors.leftMargin: 12
                         anchors.rightMargin: 12
-                        spacing: 10
+                        spacing: 12
 
-                        Image {
-                            width: 22
-                            height: 22
-                            sourceSize.width: 22
-                            sourceSize.height: 22
-                            source: modelData.icon ? Quickshell.iconPath(modelData.icon, true) : ""
-                            visible: source.toString().length > 0
+                        Item {
+                            Layout.preferredWidth: 24
+                            Layout.preferredHeight: 24
+                            Layout.alignment: Qt.AlignVCenter
+
+                            Image {
+                                id: appIcon
+                                anchors.fill: parent
+                                fillMode: Image.PreserveAspectFit
+                                smooth: true
+                                sourceSize.width: 24
+                                sourceSize.height: 24
+                                source: modelData.icon ? Quickshell.iconPath(modelData.icon, true) : ""
+                                visible: status === Image.Ready
+                            }
+
+                            Text {
+                                visible: appIcon.status !== Image.Ready
+                                anchors.centerIn: parent
+                                text: "\uf120"
+                                color: isSelected ? Theme.accentFg : Theme.fgMuted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 14
+                            }
                         }
 
                         ColumnLayout {
                             Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignVCenter
                             spacing: 1
 
                             Text {
