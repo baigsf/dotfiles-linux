@@ -27,19 +27,19 @@ PanelWindow {
     property int selectedIndex: 0
 
     readonly property var allItems: [
-        { id: "launcher",      icon: "⌕", title: "Apps",          subtitle: "Launch applications",            shortcut: "Super+Space" },
-        { id: "theme",         icon: "◐", title: "Theme",         subtitle: "Switch color theme (" + Theme.name + ")", shortcut: "Super+Ctrl+T" },
-        { id: "wallpaper",     icon: "▣", title: "Wallpaper",     subtitle: "Pick wallpaper from Downloads/Pictures",  shortcut: "Super+Ctrl+W" },
-        { id: "defaults",      icon: "⚙", title: "Defaults",      subtitle: "Terminal, editor, browser, files", shortcut: "Super+Ctrl+D" },
-        { id: "wifi",          icon: "◈", title: "Wi-Fi",         subtitle: "Manage wireless networks",       shortcut: "Super+I" },
-        { id: "bluetooth",     icon: "⌘", title: "Bluetooth",     subtitle: "Pair & connect devices",         shortcut: "Super+B" },
-        { id: "displays",      icon: "▭", title: "Displays",      subtitle: "Arrange monitors (wdisplays)",   shortcut: "" },
-        { id: "saveDisplays",  icon: "✓", title: "Save Displays", subtitle: "Persist current monitor layout", shortcut: "" },
-        { id: "notifications", icon: "◉", title: "Notifications", subtitle: "View history & toggle DND",      shortcut: "Super+N" },
-        { id: "screenshot",    icon: "▣", title: "Screenshot",    subtitle: "Capture selection to clipboard", shortcut: "Print" },
-        { id: "keybinds",      icon: "⌨", title: "Keybindings",   subtitle: "View Sway & menu shortcuts",     shortcut: "Super+K" },
-        { id: "reload",        icon: "↻", title: "Reload Sway",   subtitle: "Reload Sway configuration",      shortcut: "Super+Shift+R" },
-        { id: "power",         icon: "⏻", title: "System",        subtitle: "Lock, suspend, reboot, poweroff", shortcut: "Super+Esc" }
+        { id: "launcher",      icon: "\uf002", title: "Apps",          subtitle: "Launch applications",            shortcut: "Super+Space" },
+        { id: "theme",         icon: "\uf1fc", title: "Theme",         subtitle: "Switch color theme (" + Theme.name + ")", shortcut: "Super+Ctrl+T" },
+        { id: "wallpaper",     icon: "\uf03e", title: "Wallpaper",     subtitle: "Pick wallpaper from Downloads/Pictures",  shortcut: "Super+Ctrl+W" },
+        { id: "defaults",      icon: "\uf013", title: "Defaults",      subtitle: "Terminal, editor, browser, files", shortcut: "Super+Ctrl+D" },
+        { id: "wifi",          icon: "\uf1eb", title: "Wi-Fi",         subtitle: "Manage wireless networks",       shortcut: "Super+I" },
+        { id: "bluetooth",     icon: "\uf293", title: "Bluetooth",     subtitle: "Pair & connect devices",         shortcut: "Super+B" },
+        { id: "displays",      icon: "\uf108", title: "Displays",      subtitle: "Arrange monitors (wdisplays)",   shortcut: "" },
+        { id: "saveDisplays",  icon: "\uf0c7", title: "Save Displays", subtitle: "Persist current monitor layout", shortcut: "" },
+        { id: "notifications", icon: "\uf0f3", title: "Notifications", subtitle: "View history & toggle DND",      shortcut: "Super+N" },
+        { id: "screenshot",    icon: "\uf030", title: "Screenshot",    subtitle: "Capture selection to clipboard", shortcut: "Print" },
+        { id: "keybinds",      icon: "\uf11c", title: "Keybindings",   subtitle: "View Sway & menu shortcuts",     shortcut: "Super+K" },
+        { id: "reload",        icon: "\uf021", title: "Reload Sway",   subtitle: "Reload Sway configuration",      shortcut: "Super+Shift+R" },
+        { id: "power",         icon: "\uf011", title: "System",        subtitle: "Lock, suspend, reboot, poweroff", shortcut: "Super+Esc" }
     ]
 
     readonly property var filteredItems: {
@@ -110,8 +110,8 @@ PanelWindow {
     }
 
     Rectangle {
-        width: 480
-        height: 450
+        width: 520
+        height: 540
         anchors.centerIn: parent
         radius: Theme.radius
         color: Theme.bg
@@ -213,37 +213,45 @@ PanelWindow {
                         anchors.fill: parent
                         anchors.leftMargin: 12
                         anchors.rightMargin: 12
-                        spacing: 10
+                        spacing: 12
 
                         Text {
                             text: modelData.icon
                             color: isSelected ? Theme.accentFg : Theme.accent
                             font.family: Theme.fontFamily
                             font.pixelSize: 14
-                            Layout.preferredWidth: 18
+                            Layout.preferredWidth: 20
+                            Layout.alignment: Qt.AlignVCenter
                             horizontalAlignment: Text.AlignHCenter
                         }
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: 0
+                            Layout.alignment: Qt.AlignVCenter
+                            spacing: 1
                             Text {
+                                Layout.fillWidth: true
                                 text: modelData.title
                                 color: isSelected ? Theme.accentFg : Theme.fg
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 12
                                 font.bold: true
+                                elide: Text.ElideRight
                             }
                             Text {
+                                Layout.fillWidth: true
                                 text: modelData.subtitle
                                 color: isSelected ? Theme.accentFg : Theme.fgMuted
                                 opacity: isSelected ? 0.8 : 1.0
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 10
+                                elide: Text.ElideRight
                             }
                         }
 
                         Text {
+                            Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
+                            horizontalAlignment: Text.AlignRight
                             text: modelData.shortcut
                             color: isSelected ? Theme.accentFg : Theme.fgMuted
                             font.family: Theme.fontFamily

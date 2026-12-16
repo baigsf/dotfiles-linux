@@ -205,7 +205,7 @@ PanelWindow {
                 spacing: 8
 
                 Text {
-                    text: "◈  WI-FI"
+                    text: "\uf1eb  WI-FI"
                     color: Theme.fg
                     font.family: Theme.fontFamily
                     font.pixelSize: 13

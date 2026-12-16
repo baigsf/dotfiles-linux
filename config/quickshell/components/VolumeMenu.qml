@@ -114,7 +114,7 @@ PanelWindow {
                 Layout.fillWidth: true
 
                 Text {
-                    text: "♪  VOLUME"
+                    text: "\uf028  VOLUME"
                     color: Theme.fg
                     font.family: Theme.fontFamily
                     font.pixelSize: 12

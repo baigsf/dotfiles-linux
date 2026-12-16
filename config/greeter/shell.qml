@@ -196,7 +196,7 @@ ShellRoot {
 
                     Text {
                         Layout.alignment: Qt.AlignHCenter
-                        text: Qt.formatDateTime(clock.date, "HH:mm")
+                        text: Qt.formatDateTime(clock.date, "h:mm AP")
                         color: greeterRoot.fg
                         font.family: greeterRoot.fontFamily
                         font.pixelSize: 56

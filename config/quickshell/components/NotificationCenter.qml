@@ -232,7 +232,7 @@ Scope {
                     spacing: 8
 
                     Text {
-                        text: "◉  NOTIFICATIONS"
+                        text: "\uf0f3  NOTIFICATIONS"
                         color: Theme.fg
                         font.family: Theme.fontFamily
                         font.pixelSize: 12

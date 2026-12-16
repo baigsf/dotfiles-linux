@@ -65,7 +65,7 @@ PanelWindow {
                 spacing: 8
 
                 Text {
-                    text: "⌘  BLUETOOTH"
+                    text: "\uf293  BLUETOOTH"
                     color: Theme.fg
                     font.family: Theme.fontFamily
                     font.pixelSize: 13

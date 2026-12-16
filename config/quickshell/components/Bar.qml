@@ -364,10 +364,10 @@ PanelWindow {
         }
     }
 
-    // True center clock (independent of left/right pill widths)
+    // True center clock (12-hour format, independent of left/right pill widths)
     Text {
         anchors.centerIn: parent
-        text: Qt.formatDateTime(clock.date, "ddd MMM d  HH:mm")
+        text: Qt.formatDateTime(clock.date, "ddd MMM d  h:mm AP")
         color: Theme.fg
         font.family: Theme.fontFamily
         font.pixelSize: 12
