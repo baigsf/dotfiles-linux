@@ -23,6 +23,8 @@ for pair in \
     "config/defaults:defaults" \
     "config/gtk-3.0:gtk-3.0" \
     "config/gtk-4.0:gtk-4.0" \
+    "config/swaylock:swaylock" \
+    "config/xdg-desktop-portal:xdg-desktop-portal" \
     "config/starship.toml:starship.toml" \
     "nvim:nvim" \
     "themes:theme/themes"; do
@@ -135,11 +137,21 @@ fi
 # Live-reload open Ghostty windows for font/config changes
 pkill -SIGUSR2 ghostty 2>/dev/null || true
 
-# Enforce system-wide dark mode for GTK3/GTK4/libadwaita (Nautilus, browsers, etc.)
+# Enforce system-wide dark mode for GTK3/GTK4/libadwaita & browser file chooser portals
+if command -v dnf >/dev/null 2>&1; then
+    for pkg in xdg-desktop-portal-gtk gsettings-desktop-schemas gnome-themes-extra; do
+        if ! rpm -q "$pkg" >/dev/null 2>&1; then
+            echo "==> Installing $pkg"
+            sudo dnf install -y "$pkg" || true
+        fi
+    done
+fi
 if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
     gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' 2>/dev/null || true
 fi
+dbus-update-activation-environment --systemd GTK_THEME=Adwaita:dark 2>/dev/null || true
+systemctl --user restart xdg-desktop-portal-gtk xdg-desktop-portal 2>/dev/null || true
 
 # Update QuickShell greeter only if installed and changed
 if [ -d /etc/greetd/quickshell ]; then

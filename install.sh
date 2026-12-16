@@ -316,6 +316,8 @@ install_dotfiles() {
     copy_item "$REPO_DIR/config/defaults"   "$CONFIG_DIR/defaults"
     copy_item "$REPO_DIR/config/gtk-3.0"    "$CONFIG_DIR/gtk-3.0"
     copy_item "$REPO_DIR/config/gtk-4.0"    "$CONFIG_DIR/gtk-4.0"
+    copy_item "$REPO_DIR/config/swaylock"   "$CONFIG_DIR/swaylock"
+    copy_item "$REPO_DIR/config/xdg-desktop-portal" "$CONFIG_DIR/xdg-desktop-portal"
     copy_item "$REPO_DIR/config/starship.toml" "$CONFIG_DIR/starship.toml"
     copy_item "$REPO_DIR/nvim"              "$CONFIG_DIR/nvim"
     copy_item "$REPO_DIR/themes"            "$CONFIG_DIR/theme/themes"

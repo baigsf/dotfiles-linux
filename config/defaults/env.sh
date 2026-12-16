@@ -11,6 +11,9 @@ if [ -f "$_DEFAULTS_FILE" ]; then
 fi
 unset _DEFAULTS_FILE
 
+# Enforce dark mode for GTK apps & file choosers
+export GTK_THEME="Adwaita:dark"
+
 # Ensure Flatpak desktop entries are discoverable
 case ":${XDG_DATA_DIRS:-/usr/local/share:/usr/share}:" in
     *":/var/lib/flatpak/exports/share:"*) ;;
