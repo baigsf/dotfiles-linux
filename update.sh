@@ -54,6 +54,21 @@ if ! command -v wdisplays >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; the
     sudo dnf install -y wdisplays || true
 fi
 
+# Install Flatpak + Flathub apps (Spotify, Discord, Proton VPN, Gear Lever) if missing
+if ! command -v flatpak >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; then
+    echo "==> Installing flatpak"
+    sudo dnf install -y flatpak || true
+fi
+if command -v flatpak >/dev/null 2>&1; then
+    flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
+    for app in com.spotify.Client com.discordapp.Discord com.protonvpn.www it.mijorus.gearlever; do
+        if ! flatpak info "$app" >/dev/null 2>&1; then
+            echo "==> Installing Flatpak: $app"
+            flatpak install -y --noninteractive flathub "$app" || true
+        fi
+    done
+fi
+
 # Enforce system-wide dark mode for GTK3/GTK4/libadwaita (Nautilus, browsers, etc.)
 if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true

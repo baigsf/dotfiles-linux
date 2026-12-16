@@ -102,7 +102,8 @@ install_packages() {
         mpv
         ffmpeg
 
-        # Wayland utilities
+        # Wayland utilities & Flatpak
+        flatpak
         wdisplays
         grim
         slurp
@@ -161,6 +162,24 @@ install_nerd_font() {
         rm -f "$tmp_zip"
         warn "Could not download JetBrainsMono Nerd Font (offline?). Falling back to system JetBrains Mono."
     fi
+}
+
+# -----------------------------------------------------------------------------
+# 2b. Install Flatpak Apps from Flathub (Spotify, Discord, Proton VPN, Gear Lever)
+# -----------------------------------------------------------------------------
+install_flatpaks() {
+    if ! command -v flatpak >/dev/null 2>&1; then
+        warn "flatpak not found; skipping Flatpak apps"
+        return
+    fi
+
+    log "Adding Flathub remote and installing Spotify, Discord, Proton VPN, and Gear Lever"
+    flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+    flatpak install -y --noninteractive flathub \
+        com.spotify.Client \
+        com.discordapp.Discord \
+        com.protonvpn.www \
+        it.mijorus.gearlever || warn "Some Flatpak apps failed to install"
 }
 
 # -----------------------------------------------------------------------------
@@ -301,6 +320,7 @@ install_dotfiles() {
 if [ "$DOTFILES_ONLY" = false ]; then
     install_packages
     install_nerd_font
+    install_flatpaks
     configure_services
 fi
 

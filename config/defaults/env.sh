@@ -10,3 +10,9 @@ if [ -f "$_DEFAULTS_FILE" ]; then
     export FILE_MANAGER="${FILE_MANAGER:-nautilus}"
 fi
 unset _DEFAULTS_FILE
+
+# Ensure Flatpak desktop entries are discoverable
+case ":${XDG_DATA_DIRS:-/usr/local/share:/usr/share}:" in
+    *":/var/lib/flatpak/exports/share:"*) ;;
+    *) export XDG_DATA_DIRS="$HOME/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" ;;
+esac
