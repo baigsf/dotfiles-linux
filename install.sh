@@ -281,6 +281,20 @@ EOF
         sudo systemctl enable greetd.service
         sudo systemctl set-default graphical.target
     fi
+
+    # Hide GRUB boot menu for instant boot (hold Shift / tap Esc if you ever need it)
+    if [ -f /etc/default/grub ] && command -v grub2-mkconfig >/dev/null 2>&1; then
+        log "Configuring GRUB for instant hidden boot"
+        [ -f /etc/default/grub.bak ] || sudo cp /etc/default/grub /etc/default/grub.bak
+        sudo sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=0/' /etc/default/grub
+        if grep -q '^GRUB_TIMEOUT_STYLE=' /etc/default/grub; then
+            sudo sed -i 's/^GRUB_TIMEOUT_STYLE=.*/GRUB_TIMEOUT_STYLE=hidden/' /etc/default/grub
+        else
+            echo 'GRUB_TIMEOUT_STYLE=hidden' | sudo tee -a /etc/default/grub >/dev/null
+        fi
+        sudo grub2-editenv - set menu_auto_hide=1 2>/dev/null || true
+        sudo grub2-mkconfig -o /boot/grub2/grub.cfg >/dev/null 2>&1 || true
+    fi
 }
 
 # -----------------------------------------------------------------------------
