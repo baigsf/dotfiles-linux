@@ -40,19 +40,14 @@ done
 [ -n "$SAVED_OUTPUTS" ] && mv "$SAVED_OUTPUTS" "$CONFIG_DIR/sway/outputs"
 [ -n "$SAVED_WORKSPACES" ] && mv "$SAVED_WORKSPACES" "$CONFIG_DIR/sway/workspaces"
 
-for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files; do
+for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files launch-displays; do
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
-# Install nwg-displays (official upstream drag-and-drop monitor arranger) if missing
-if ! command -v nwg-displays >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; then
-    echo "==> Installing nwg-displays (drag-and-drop monitor arranger)"
-    sudo dnf install -y --skip-unavailable gtk3 gtk-layer-shell python3 python3-gobject python3-i3ipc python3-setuptools python3-wheel python3-pip wlr-randr || true
-    tmp_dir="$(mktemp -d /tmp/nwg-displays-XXXXXX)"
-    if git clone --depth 1 "https://github.com/nwg-piotr/nwg-displays.git" "$tmp_dir"; then
-        (cd "$tmp_dir" && sudo ./install.sh) || true
-    fi
-    rm -rf "$tmp_dir"
+# Install wdisplays (official Fedora repo) if missing
+if ! command -v wdisplays >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; then
+    echo "==> Installing wdisplays (drag-and-drop monitor configurator)"
+    sudo dnf install -y wdisplays || true
 fi
 
 # Enforce system-wide dark mode for GTK3/GTK4/libadwaita (Nautilus, browsers, etc.)

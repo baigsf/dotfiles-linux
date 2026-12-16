@@ -32,7 +32,7 @@ PanelWindow {
         { id: "defaults",      icon: "⚙", title: "Defaults",      subtitle: "Terminal, editor, browser, files", shortcut: "Super+Ctrl+D" },
         { id: "wifi",          icon: "◈", title: "Wi-Fi",         subtitle: "Manage wireless networks",       shortcut: "Super+I" },
         { id: "bluetooth",     icon: "⌘", title: "Bluetooth",     subtitle: "Pair & connect devices",         shortcut: "Super+B" },
-        { id: "displays",      icon: "▭", title: "Displays",      subtitle: "Arrange monitors (nwg-displays)", shortcut: "" },
+        { id: "displays",      icon: "▭", title: "Displays",      subtitle: "Arrange & save monitors (wdisplays)", shortcut: "" },
         { id: "notifications", icon: "◉", title: "Notifications", subtitle: "View history & toggle DND",      shortcut: "Super+N" },
         { id: "screenshot",    icon: "▣", title: "Screenshot",    subtitle: "Capture selection to clipboard", shortcut: "Print" },
         { id: "keybinds",      icon: "⌨", title: "Keybindings",   subtitle: "View Sway & menu shortcuts",     shortcut: "Super+K" },
@@ -71,7 +71,7 @@ PanelWindow {
 
     Process {
         id: displaysProc
-        command: ["nwg-displays"]
+        command: [Quickshell.env("HOME") + "/.local/bin/launch-displays"]
     }
 
     function activateSelected() {
