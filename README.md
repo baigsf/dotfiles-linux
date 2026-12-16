@@ -1,54 +1,70 @@
-# Fedora Sway + QuickShell Dotfiles (Omarchy-inspired)
+# Fedora Sway + QuickShell Dotfiles
 
-Minimal, keyboard-first **Sway (Wayland)** + **QuickShell** dotfiles built to install cleanly on a fresh **Fedora Server** machine.
+![Desktop Preview](assets/desktop.png)
 
-- **100% Sway (Wayland)** — no X11, no i3.
-- **All-QuickShell UI** — Login Greeter (`greetd` + `Quickshell.Services.Greetd`), Top Bar, App Launcher, Omarchy-style Main Menu, Theme Switcher, Wi-Fi Menu (`nmcli`), Bluetooth Menu (`Quickshell.Bluetooth`), Notification Daemon & Center (`NotificationServer`), Power Menu, and Keybindings Cheatsheet.
-- **Omarchy-style live theming** — boots into a clean **Monochrome** (black & white) theme by default, with instant hot-switching to **Tokyo Night**, **Gruvbox**, **Catppuccin Mocha**, **Nord**, **Rosé Pine**, and **Kanagawa**.
-- **Omarchy basic window management keybindings**.
+I got tired of dealing with Arch and bleeding-edge breakage — this is my clean, minimal **Sway (Wayland) + QuickShell** setup built on top of **Fedora Server** for a fast, rock-solid, stable daily driver.
+
+### Highlights
+- **Pure Sway (Wayland)** — vanilla Sway from official Fedora repos, 5px gaps, borderless windows, all-black `swaylock`, and `wdisplays` for monitor layout (`save-displays` persists exact positions & refresh rates across reloads and reboots).
+- **All-QuickShell UI** — Login greeter (`greetd` + `Quickshell.Services.Greetd`), centered 12-hour clock with clickable calendar, icon-only status bar, App Launcher, Main Menu, Live Theme Switcher, Wallpaper Picker, Defaults Menu, Wi-Fi Menu (`nmcli`), Bluetooth Menu (`Quickshell.Bluetooth`), Audio Menu (output/input volume + device switching), Notification Center + DND, Power Menu, and Keybindings Cheatsheet.
+- **Live Theme Switching** — boots into a clean **Monochrome** black & white theme by default, with instant hot-switching to **Tokyo Night**, **Gruvbox**, **Catppuccin Mocha**, **Nord**, **Rosé Pine**, and **Kanagawa** across QuickShell, Sway, Ghostty, and the login greeter.
+- **System-wide Dark Mode** — GTK3/GTK4/libadwaita and browser file chooser portals forced to `Adwaita-dark` / `prefer-dark`.
+- **Standalone Install** — copies configs directly into `~/.config` and `~/.local/bin` (no repo symlinks required) and creates standard home directories.
 
 ---
 
-## Install on Fedora Server
+## Install on Fresh Fedora Server
 
 ```bash
 git clone https://github.com/baigsf/dotfiles-linux.git ~/dotfiles-linux
 cd ~/dotfiles-linux
-chmod +x install.sh
 ./install.sh
 sudo reboot
 ```
 
 ### Installer options
+- `./install.sh --dotfiles-only` — copy configs and apply default theme without running `dnf` or `systemd`.
+- `./install.sh --no-greetd` — skip `greetd` + QuickShell login greeter (start `sway` manually from TTY).
+- `./install.sh --theme=gruvbox` — choose a different initial theme (default: `monochrome`).
 
-- `./install.sh --dotfiles-only` — only copy configs & apply theme (skips `dnf` and `systemd`).
-- `./install.sh --no-greetd` — skip `greetd` + QuickShell greeter (start `sway` manually from TTY).
-- `./install.sh --theme=gruvbox` — choose a different initial theme (default is `monochrome`).
+### Updating later
+```bash
+cd ~/dotfiles-linux && ./update.sh
+```
 
 ---
 
-## Keybindings (Omarchy-inspired)
+## Included Software
+- **WM & Shell**: `sway`, `swaybg`, `swaylock`, `swayidle`, `quickshell`, `greetd`, `wdisplays`
+- **Terminal & Shell**: `ghostty` (`JetBrainsMono Nerd Font Mono`), `zsh` (default), `starship`, `zoxide` (aliased to `cd`), `fzf`, `neovim`
+- **Apps**: `helium-bin` (browser), `nautilus` (file manager), `mpv` + `ffmpeg`, `discord` (DNF / RPM Fusion), `proton-vpn-gnome-desktop` (official Proton DNF repo), plus `Spotify`, `Gear Lever`, and `LocalSend` (Flathub, with `firewalld` port `53317` TCP/UDP opened automatically)
+- **Utilities**: `grim`, `slurp`, `wl-clipboard`, `libnotify`, `brightnessctl`, `playerctl`, PipeWire, NetworkManager, BlueZ
+
+---
+
+## Keybindings
 
 ### QuickShell Menus
 | Shortcut | Action |
 |---|---|
-| `Super + Space` | App Launcher (QuickShell) |
-| `Super + Alt + Space` | Omarchy Main Menu (QuickShell) |
-| `Super + Ctrl + T` | Theme Switcher (QuickShell) |
-| `Super + Ctrl + D` | Default Apps Menu (QuickShell) |
-| `Super + Escape` | System / Power Menu (QuickShell) |
-| `Super + I` | Wi-Fi Menu (QuickShell) |
-| `Super + B` | Bluetooth Menu (QuickShell) |
-| `Super + N` | Notification Center & DND (QuickShell) |
-| `Super + K` | Keybindings Cheatsheet (QuickShell) |
+| `Super + Space` | App Launcher |
+| `Super + Alt + Space` | Main Menu |
+| `Super + Ctrl + T` | Theme Switcher |
+| `Super + Ctrl + W` | Wallpaper Picker (`~/Downloads` & `~/Pictures`) |
+| `Super + Ctrl + D` | Default Apps Menu |
+| `Super + Escape` | System / Power Menu |
+| `Super + I` | Wi-Fi Menu |
+| `Super + B` | Bluetooth Menu |
+| `Super + N` | Notification Center & DND |
+| `Super + K` | Keybindings Cheatsheet |
 
-### Basic Window Management (Sway)
+### Window Management & Apps (Sway)
 | Shortcut | Action |
 |---|---|
-| `Super + Return` | Open Default Terminal (default: `ghostty`) |
-| `Super + Shift + E` | Open Default Text Editor (default: `nvim`) |
-| `Super + Shift + B` | Open Default Browser (default: `helium`) |
-| `Super + Shift + F` | Open Default File Manager (default: `nautilus`) |
+| `Super + Return` | Default Terminal (`ghostty`) |
+| `Super + Shift + E` | Default Editor (`nvim`) |
+| `Super + Shift + B` | Default Browser (`helium`) |
+| `Super + Shift + F` | Default File Manager (`nautilus`) |
 | `Super + W` / `Super + Q` | Close focused window |
 | `Super + F` | Toggle fullscreen |
 | `Super + T` | Toggle floating |
@@ -56,32 +72,18 @@ sudo reboot
 | `Super + Shift + Arrow Keys` | Move / swap window |
 | `Super + 1..9, 0` | Switch workspace 1–10 |
 | `Super + Shift + 1..9, 0` | Move window to workspace 1–10 |
-| `Super + -` / `Super + =` | Resize window width (`+Shift` for height) |
-| `Super + V` | Toggle split orientation |
+| `Super + -` / `Super + =` | Resize width (`+Shift` for height) |
+| `Super + V` | Toggle split orientation (horizontal / vertical) |
 | `Super + S` | Cycle split / tabbed / stacking layout |
+| `Super + Shift + S` / `Print` | Screenshot region (saves to `~/Pictures/Screenshots` & copies to clipboard) |
+| `Shift + Print` | Fullscreen screenshot |
 | `Super + Shift + R` | Reload Sway config |
-| `Print` / `Shift + Print` | Selection screenshot to clipboard / Full screenshot to `~/Pictures/Screenshots` |
 
 ---
 
-## Default Applications (Omarchy-style)
+## Themes & Wallpapers
 
-Change your default terminal, editor, browser, or file manager anytime via `Super + Ctrl + D` (or from the Omarchy Menu), by editing `~/.config/defaults/defaults.conf`, or via CLI:
-
-```bash
-defaults-set terminal ghostty
-defaults-set editor nvim        # TUI editors auto-open in $TERMINAL; GUI editors (code, zed) launch directly
-defaults-set browser helium
-defaults-set file_manager nautilus
-```
-
-Shell sessions also source `~/.config/defaults/env.sh`, exporting `$TERMINAL`, `$EDITOR`, `$VISUAL`, `$BROWSER`, and `$FILE_MANAGER`.
-
----
-
-## Themes
-
-Boots into **Monochrome** by default. Switch live via `Super + Ctrl + T`, the bar pill, or CLI:
+Switch themes anytime via `Super + Ctrl + T` or CLI:
 
 ```bash
 theme-set monochrome
@@ -93,5 +95,18 @@ theme-set rose-pine
 theme-set kanagawa
 ```
 
-### Adding a custom theme
-Create a new folder in `themes/<your-theme>/` with `colors.json`, `sway.conf`, and `ghostty.conf` (and optionally `wallpaper.png` or `wallpaper.jpg`). Run `theme-set <your-theme>` to apply it immediately.
+Set a persistent wallpaper via `Super + Ctrl + W` or CLI:
+
+```bash
+wallpaper-set ~/Downloads/wallpaper.png
+wallpaper-set --clear
+```
+
+Change default apps anytime via `Super + Ctrl + D` or CLI:
+
+```bash
+defaults-set terminal ghostty
+defaults-set editor nvim
+defaults-set browser helium
+defaults-set file_manager nautilus
+```
