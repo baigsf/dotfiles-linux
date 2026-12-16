@@ -38,20 +38,12 @@ for helper in theme-set defaults-set launch-terminal launch-editor launch-browse
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
-# Fix Gear Lever & AppImages: install fuse/fuse-libs (libfuse2) + dconf, ensure ~/.local/share/applications exists, force libadwaita dark mode
-mkdir -p "$HOME/.local/share/applications" "$HOME/AppImages"
-if command -v dnf >/dev/null 2>&1; then
-    echo "==> Installing fuse, fuse-libs (AppImage support), and dconf"
-    sudo dnf install -y --skip-unavailable fuse fuse-libs dconf || true
+# Open T3 Code remote environment port (3773/tcp) in firewalld
+if command -v firewall-cmd >/dev/null 2>&1 && systemctl is-active --quiet firewalld; then
+    echo "==> Opening port 3773/tcp in firewalld"
+    sudo firewall-cmd --permanent --add-port=3773/tcp >/dev/null 2>&1 || true
+    sudo firewall-cmd --reload >/dev/null 2>&1 || true
 fi
-if command -v flatpak >/dev/null 2>&1; then
-    flatpak override --user --env=GTK_THEME=Adwaita:dark --env=ADW_DEBUG_COLOR_SCHEME=prefer-dark || true
-fi
-if command -v gsettings >/dev/null 2>&1; then
-    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
-    gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' 2>/dev/null || true
-fi
-systemctl --user restart xdg-desktop-portal-gtk xdg-desktop-portal 2>/dev/null || true
 
 # Reload Sway (preserving current monitor layout & Hz)
 if [ -z "${SWAYSOCK:-}" ]; then
