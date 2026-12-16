@@ -24,6 +24,7 @@ ShellRoot {
     DefaultsMenu {}
     WifiMenu {}
     BluetoothMenu {}
+    VolumeMenu {}
     NotificationCenter {}
     PowerMenu {}
     KeybindsModal {}
@@ -38,6 +39,7 @@ ShellRoot {
         function toggleDefaults(): void { ShellState.toggle("defaults") }
         function toggleWifi(): void { ShellState.toggle("wifi") }
         function toggleBluetooth(): void { ShellState.toggle("bluetooth") }
+        function toggleVolume(): void { ShellState.toggle("volume") }
         function toggleNotifications(): void { ShellState.toggle("notifications") }
         function togglePower(): void { ShellState.toggle("power") }
         function toggleKeybinds(): void { ShellState.toggle("keybinds") }

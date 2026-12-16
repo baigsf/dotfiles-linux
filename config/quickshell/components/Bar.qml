@@ -78,6 +78,18 @@ PanelWindow {
         onExited: statusPoll.running = true
     }
 
+    Process {
+        id: volUpProc
+        command: ["wpctl", "set-volume", "-l", "1.5", "@DEFAULT_AUDIO_SINK@", "5%+"]
+        onExited: statusPoll.running = true
+    }
+
+    Process {
+        id: volDownProc
+        command: ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%-"]
+        onExited: statusPoll.running = true
+    }
+
     // Bottom hairline border
     Rectangle {
         anchors {
@@ -268,15 +280,15 @@ PanelWindow {
                 implicitWidth: volText.implicitWidth + 14
                 implicitHeight: 24
                 radius: Theme.radiusSmall
-                color: volMouse.containsMouse ? Theme.surface : Theme.bgAlt
+                color: ShellState.activeMenu === "volume" ? Theme.accent : (volMouse.containsMouse ? Theme.surface : Theme.bgAlt)
                 border.width: 1
-                border.color: Theme.border
+                border.color: ShellState.activeMenu === "volume" ? Theme.accent : Theme.border
 
                 Text {
                     id: volText
                     anchors.centerIn: parent
                     text: bar.volumeMuted ? "Mute" : ("Vol " + bar.volumeText)
-                    color: bar.volumeMuted ? Theme.fgMuted : Theme.fg
+                    color: ShellState.activeMenu === "volume" ? Theme.accentFg : (bar.volumeMuted ? Theme.fgMuted : Theme.fg)
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
                 }
@@ -285,8 +297,22 @@ PanelWindow {
                     id: volMouse
                     anchors.fill: parent
                     hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: muteToggleProc.running = true
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.RightButton) {
+                            muteToggleProc.running = true
+                        } else {
+                            ShellState.toggle("volume")
+                        }
+                    }
+                    onWheel: wheel => {
+                        if (wheel.angleDelta.y > 0) {
+                            volUpProc.running = true
+                        } else if (wheel.angleDelta.y < 0) {
+                            volDownProc.running = true
+                        }
+                    }
                 }
             }
 

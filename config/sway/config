@@ -9,8 +9,8 @@ set $term ~/.local/bin/launch-terminal
 # Appearance & Theme (Omarchy-style live theme include)
 # -----------------------------------------------------------------------------
 font pango:JetBrainsMono Nerd Font 10
-default_border pixel 2
-default_floating_border pixel 2
+default_border none
+default_floating_border none
 gaps inner 10
 gaps outer 6
 smart_gaps off
