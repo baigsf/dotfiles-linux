@@ -63,6 +63,9 @@ install_packages() {
         "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
         "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm" || true
 
+    log "Adding official Tailscale Fedora DNF repo"
+    curl -fsSL https://pkgs.tailscale.com/stable/fedora/tailscale.repo | sudo tee /etc/yum.repos.d/tailscale.repo >/dev/null || true
+
     log "Installing Sway, QuickShell, Wayland utilities, PipeWire, NetworkManager & Bluetooth"
     local pkgs=(
         # Sway & Wayland core
@@ -135,6 +138,7 @@ install_packages() {
         # Networking & Bluetooth
         NetworkManager
         NetworkManager-wifi
+        tailscale
         bluez
         bluez-tools
 
@@ -246,9 +250,13 @@ install_flatpaks() {
 # 3. Enable System Services (NetworkManager, Bluetooth, greetd)
 # -----------------------------------------------------------------------------
 configure_services() {
-    log "Enabling NetworkManager and Bluetooth services"
+    log "Enabling NetworkManager, Bluetooth, and Tailscale services"
     sudo systemctl enable --now NetworkManager.service || true
     sudo systemctl enable --now bluetooth.service || true
+    if command -v tailscale >/dev/null 2>&1; then
+        sudo systemctl enable --now tailscaled.service || true
+        sudo tailscale set --operator="$USER" 2>/dev/null || true
+    fi
 
     # Add user to video & input groups for brightness/input tools
     sudo usermod -aG video,input "$USER" || true

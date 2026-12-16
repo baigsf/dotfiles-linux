@@ -21,6 +21,7 @@ PanelWindow {
     // Live system status state
     property string wifiSsid: ""
     property bool wifiConnected: false
+    property bool tailscaleConnected: false
     property int volumePercent: 100
     property bool volumeMuted: false
     property string batteryText: ""
@@ -31,15 +32,16 @@ PanelWindow {
         precision: SystemClock.Minutes
     }
 
-    // Poll Wi-Fi, Volume, and Battery cleanly every 4 seconds
+    // Poll Wi-Fi, Tailscale, Volume, and Battery cleanly every 4 seconds
     Process {
         id: statusPoll
         command: [
             "sh", "-c",
             "wifi=$(nmcli -t -f ACTIVE,SSID dev wifi 2>/dev/null | awk -F: '$1==\"yes\"{print $2; exit}'); " +
+            "ts=$(tailscale status --json 2>/dev/null | grep -q '\"BackendState\": \"Running\"' && echo 1 || echo 0); " +
             "vol=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null || true); " +
             "bat=$(cat /sys/class/power_supply/BAT*/capacity 2>/dev/null | head -n1 || true); " +
-            "printf 'WIFI=%s\\nVOL=%s\\nBAT=%s\\n' \"$wifi\" \"$vol\" \"$bat\""
+            "printf 'WIFI=%s\\nTS=%s\\nVOL=%s\\nBAT=%s\\n' \"$wifi\" \"$ts\" \"$vol\" \"$bat\""
         ]
         running: true
 
@@ -49,6 +51,8 @@ PanelWindow {
                     const s = line.slice(5).trim()
                     bar.wifiConnected = s.length > 0
                     bar.wifiSsid = s
+                } else if (line.startsWith("TS=")) {
+                    bar.tailscaleConnected = line.slice(3).trim() === "1"
                 } else if (line.startsWith("VOL=")) {
                     const v = line.slice(4).trim()
                     bar.volumeMuted = v.indexOf("MUTED") !== -1
@@ -179,10 +183,51 @@ PanelWindow {
         // Spacer
         Item { Layout.fillWidth: true }
 
-        // Right: Wi-Fi, Bluetooth, Volume, Battery, Notifications, Power (icon-only)
+        // Right: Tailscale, Wi-Fi, Bluetooth, Volume, Battery, Notifications, Power (icon-only)
         RowLayout {
             Layout.alignment: Qt.AlignVCenter
             spacing: 6
+
+            // Tailscale Widget Icon
+            Rectangle {
+                implicitWidth: 28
+                implicitHeight: 24
+                radius: Theme.radiusSmall
+                color: ShellState.activeMenu === "tailscale" ? Theme.accent : (tsMouse.containsMouse ? Theme.surface : "transparent")
+                border.width: ShellState.activeMenu === "tailscale" || tsMouse.containsMouse ? 1 : 0
+                border.color: ShellState.activeMenu === "tailscale" ? Theme.accent : Theme.border
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "\uf0e8"
+                    color: ShellState.activeMenu === "tailscale" ? Theme.accentFg : (bar.tailscaleConnected ? Theme.fg : Theme.fgMuted)
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 13
+                }
+
+                // Active indicator dot when Tailscale is connected
+                Rectangle {
+                    visible: bar.tailscaleConnected && ShellState.activeMenu !== "tailscale"
+                    width: 5
+                    height: 5
+                    radius: 3
+                    color: Theme.accent
+                    anchors {
+                        top: parent.top
+                        right: parent.right
+                        topMargin: 4
+                        rightMargin: 4
+                    }
+                }
+
+                MouseArea {
+                    id: tsMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: ShellState.toggle("tailscale")
+                }
+            }
 
             // Wi-Fi Icon
             Rectangle {

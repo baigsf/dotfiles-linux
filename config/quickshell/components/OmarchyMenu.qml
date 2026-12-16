@@ -32,6 +32,7 @@ PanelWindow {
         { id: "wallpaper",     icon: "\uf03e", title: "Wallpaper",     subtitle: "Pick wallpaper from Downloads/Pictures",  shortcut: "Super+Ctrl+W" },
         { id: "defaults",      icon: "\uf013", title: "Defaults",      subtitle: "Terminal, editor, browser, files", shortcut: "Super+Ctrl+D" },
         { id: "wifi",          icon: "\uf1eb", title: "Wi-Fi",         subtitle: "Manage wireless networks",       shortcut: "Super+I" },
+        { id: "tailscale",     icon: "\uf0e8", title: "Tailscale",     subtitle: "Toggle VPN & copy peer IPs",     shortcut: "" },
         { id: "bluetooth",     icon: "\uf293", title: "Bluetooth",     subtitle: "Pair & connect devices",         shortcut: "Super+B" },
         { id: "displays",      icon: "\uf108", title: "Displays",      subtitle: "Arrange monitors (wdisplays)",   shortcut: "" },
         { id: "saveDisplays",  icon: "\uf0c7", title: "Save Displays", subtitle: "Persist current monitor layout", shortcut: "" },

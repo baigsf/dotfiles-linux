@@ -24,6 +24,7 @@ ShellRoot {
     WallpaperMenu {}
     DefaultsMenu {}
     WifiMenu {}
+    TailscaleMenu {}
     BluetoothMenu {}
     VolumeMenu {}
     CalendarMenu {}
@@ -41,6 +42,7 @@ ShellRoot {
         function toggleWallpaper(): void { ShellState.toggle("wallpaper") }
         function toggleDefaults(): void { ShellState.toggle("defaults") }
         function toggleWifi(): void { ShellState.toggle("wifi") }
+        function toggleTailscale(): void { ShellState.toggle("tailscale") }
         function toggleBluetooth(): void { ShellState.toggle("bluetooth") }
         function toggleVolume(): void { ShellState.toggle("volume") }
         function toggleCalendar(): void { ShellState.toggle("calendar") }
