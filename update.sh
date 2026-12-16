@@ -35,6 +35,12 @@ for helper in theme-set defaults-set launch-terminal launch-editor launch-browse
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
+# Install wdisplays (official Fedora repo) if missing
+if ! command -v wdisplays >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; then
+    echo "==> Installing wdisplays (display manager GUI)"
+    sudo dnf install -y wdisplays || true
+fi
+
 # Enforce system-wide dark mode for GTK3/GTK4/libadwaita (Nautilus, browsers, etc.)
 if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true

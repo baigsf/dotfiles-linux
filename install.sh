@@ -103,6 +103,7 @@ install_packages() {
         ffmpeg
 
         # Wayland utilities
+        wdisplays
         grim
         slurp
         wl-clipboard

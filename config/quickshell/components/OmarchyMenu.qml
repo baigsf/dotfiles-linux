@@ -32,6 +32,7 @@ PanelWindow {
         { id: "defaults",      icon: "⚙", title: "Defaults",      subtitle: "Terminal, editor, browser, files", shortcut: "Super+Ctrl+D" },
         { id: "wifi",          icon: "◈", title: "Wi-Fi",         subtitle: "Manage wireless networks",       shortcut: "Super+I" },
         { id: "bluetooth",     icon: "⌘", title: "Bluetooth",     subtitle: "Pair & connect devices",         shortcut: "Super+B" },
+        { id: "displays",      icon: "▭", title: "Displays",      subtitle: "Configure monitors (wdisplays)", shortcut: "" },
         { id: "notifications", icon: "◉", title: "Notifications", subtitle: "View history & toggle DND",      shortcut: "Super+N" },
         { id: "screenshot",    icon: "▣", title: "Screenshot",    subtitle: "Capture selection to clipboard", shortcut: "Print" },
         { id: "keybinds",      icon: "⌨", title: "Keybindings",   subtitle: "View Sway & menu shortcuts",     shortcut: "Super+K" },
@@ -68,6 +69,11 @@ PanelWindow {
         command: ["swaymsg", "reload"]
     }
 
+    Process {
+        id: displaysProc
+        command: ["wdisplays"]
+    }
+
     function activateSelected() {
         if (filteredItems.length === 0) return
         const idx = Math.max(0, Math.min(selectedIndex, filteredItems.length - 1))
@@ -80,6 +86,9 @@ PanelWindow {
         } else if (item.id === "reload") {
             ShellState.close()
             reloadSwayProc.running = true
+        } else if (item.id === "displays") {
+            ShellState.close()
+            displaysProc.running = true
         } else {
             ShellState.open(item.id)
         }
