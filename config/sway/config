@@ -11,6 +11,8 @@ set $term ~/.local/bin/launch-terminal
 font pango:JetBrainsMono Nerd Font 10
 default_border none
 default_floating_border none
+for_window [app_id=".*"] border none
+for_window [class=".*"] border none
 gaps inner 10
 gaps outer 6
 smart_gaps off

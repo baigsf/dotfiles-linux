@@ -56,6 +56,7 @@ fi
 if [ -n "${SWAYSOCK:-}" ] && command -v swaymsg >/dev/null 2>&1; then
     echo "==> Reloading Sway"
     swaymsg reload >/dev/null 2>&1 || true
+    swaymsg '[tiling] border none; [floating] border none' >/dev/null 2>&1 || true
 fi
 
 # Restart QuickShell cleanly
