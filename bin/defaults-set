@@ -11,18 +11,132 @@ TERMINAL="ghostty"
 EDITOR="nvim"
 BROWSER="helium"
 FILE_MANAGER="nautilus"
+VIDEO_PLAYER="mpv"
+IMAGE_VIEWER="imv"
+PDF_VIEWER="helium"
 EOF
 fi
 
+VIDEO_MIMES=(
+    video/mp4
+    video/x-matroska
+    video/webm
+    video/x-msvideo
+    video/quicktime
+    video/x-flv
+    video/mpeg
+    video/ogg
+    video/x-m4v
+)
+
+IMAGE_MIMES=(
+    image/png
+    image/jpeg
+    image/webp
+    image/gif
+    image/bmp
+    image/svg+xml
+    image/tiff
+    image/avif
+    image/jxl
+)
+
+PDF_MIMES=(
+    application/pdf
+)
+
+resolve_desktop() {
+    local app="$1"
+    local candidates=()
+
+    case "$app" in
+        *.desktop) candidates=("$app") ;;
+        mpv)       candidates=("mpv.desktop") ;;
+        vlc)       candidates=("vlc.desktop" "org.videolan.VLC.desktop") ;;
+        imv)       candidates=("imv.desktop") ;;
+        loupe)     candidates=("org.gnome.Loupe.desktop" "loupe.desktop") ;;
+        helium|helium-browser) candidates=("helium.desktop" "helium-browser.desktop") ;;
+        firefox)   candidates=("firefox.desktop" "org.mozilla.firefox.desktop") ;;
+        chromium)  candidates=("chromium-browser.desktop" "chromium.desktop") ;;
+        nautilus)  candidates=("org.gnome.Nautilus.desktop" "nautilus.desktop") ;;
+        thunar)    candidates=("thunar.desktop") ;;
+        zathura)   candidates=("org.pwmt.zathura.desktop" "zathura.desktop") ;;
+        evince)    candidates=("org.gnome.Evince.desktop" "evince.desktop") ;;
+        okular)    candidates=("org.kde.okular.desktop" "okular.desktop") ;;
+        *)         candidates=("${app}.desktop") ;;
+    esac
+
+    local dirs=(
+        "$HOME/.local/share/applications"
+        "/usr/local/share/applications"
+        "/usr/share/applications"
+        "$HOME/.local/share/flatpak/exports/share/applications"
+        "/var/lib/flatpak/exports/share/applications"
+    )
+
+    for c in "${candidates[@]}"; do
+        for d in "${dirs[@]}"; do
+            if [ -f "$d/$c" ]; then
+                printf '%s\n' "$c"
+                return 0
+            fi
+        done
+    done
+
+    # Fallback to first candidate name even if not installed yet
+    printf '%s\n' "${candidates[0]}"
+}
+
+apply_mime_family() {
+    local key="$1"
+    local val="$2"
+
+    command -v xdg-mime >/dev/null 2>&1 || return 0
+    local desktop
+    desktop="$(resolve_desktop "$val")"
+
+    case "$key" in
+        VIDEO_PLAYER)
+            xdg-mime default "$desktop" "${VIDEO_MIMES[@]}" 2>/dev/null || true
+            ;;
+        IMAGE_VIEWER)
+            xdg-mime default "$desktop" "${IMAGE_MIMES[@]}" 2>/dev/null || true
+            ;;
+        PDF_VIEWER)
+            xdg-mime default "$desktop" "${PDF_MIMES[@]}" 2>/dev/null || true
+            ;;
+        FILE_MANAGER)
+            xdg-mime default "$desktop" inode/directory 2>/dev/null || true
+            ;;
+        BROWSER)
+            xdg-mime default "$desktop" x-scheme-handler/http x-scheme-handler/https text/html 2>/dev/null || true
+            ;;
+    esac
+}
+
+apply_all_mimes() {
+    # shellcheck disable=SC1090
+    source "$DEFAULTS_FILE"
+    apply_mime_family "VIDEO_PLAYER" "${VIDEO_PLAYER:-mpv}"
+    apply_mime_family "IMAGE_VIEWER" "${IMAGE_VIEWER:-imv}"
+    apply_mime_family "PDF_VIEWER"   "${PDF_VIEWER:-helium}"
+    apply_mime_family "FILE_MANAGER" "${FILE_MANAGER:-nautilus}"
+    apply_mime_family "BROWSER"      "${BROWSER:-helium}"
+}
+
 usage() {
     cat <<EOF
-Usage: defaults-set <key> <value> | --list
-Keys: terminal, editor, browser, file_manager
+Usage: defaults-set <key> <value> | --list | --apply
+Keys: terminal, editor, browser, file_manager, video, image, pdf
 Examples:
   defaults-set terminal ghostty
   defaults-set editor nvim
-  defaults-set browser firefox
-  defaults-set file_manager yazi
+  defaults-set browser helium
+  defaults-set file_manager nautilus
+  defaults-set video mpv          # applies to mp4, mkv, webm, avi, mov, etc.
+  defaults-set image imv          # applies to png, jpg, webp, gif, svg, avif, etc.
+  defaults-set pdf helium         # applies to pdf
+  defaults-set --apply            # sync all file-type families to xdg-mime
 EOF
 }
 
@@ -34,6 +148,10 @@ fi
 case "$1" in
     --list|-l)
         cat "$DEFAULTS_FILE"
+        exit 0
+        ;;
+    --apply|-a)
+        apply_all_mimes
         exit 0
         ;;
     --help|-h)
@@ -51,15 +169,17 @@ KEY_RAW="$(printf '%s' "$1" | tr '[:lower:]-' '[:upper:]_')"
 VALUE="$2"
 
 case "$KEY_RAW" in
-    TERMINAL|EDITOR|BROWSER|FILE_MANAGER) ;;
+    TERMINAL|EDITOR|BROWSER|FILE_MANAGER|VIDEO_PLAYER|IMAGE_VIEWER|PDF_VIEWER) ;;
     FILES|FILEMANAGER) KEY_RAW="FILE_MANAGER" ;;
+    VIDEO|VIDEOS)      KEY_RAW="VIDEO_PLAYER" ;;
+    IMAGE|IMAGES|IMG)  KEY_RAW="IMAGE_VIEWER" ;;
+    PDF|PDFS)          KEY_RAW="PDF_VIEWER" ;;
     *)
-        echo "Error: unknown default key '$1'. Valid keys: terminal, editor, browser, file_manager" >&2
+        echo "Error: unknown default key '$1'. Valid keys: terminal, editor, browser, file_manager, video, image, pdf" >&2
         exit 1
         ;;
 esac
 
-# Update or append key safely without sed delimiter issues
 TMP_FILE="$(mktemp)"
 awk -v k="$KEY_RAW" -v v="$VALUE" '
 BEGIN { updated = 0 }
@@ -74,6 +194,8 @@ END {
 }
 ' "$DEFAULTS_FILE" > "$TMP_FILE"
 mv "$TMP_FILE" "$DEFAULTS_FILE"
+
+apply_mime_family "$KEY_RAW" "$VALUE"
 
 if command -v notify-send >/dev/null 2>&1; then
     notify-send -a "Defaults" "Default updated" "$KEY_RAW = $VALUE" >/dev/null 2>&1 || true

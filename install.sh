@@ -382,9 +382,8 @@ install_dotfiles() {
         gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' 2>/dev/null || true
     fi
 
-    if command -v xdg-mime >/dev/null 2>&1 && command -v imv >/dev/null 2>&1; then
-        xdg-mime default imv.desktop image/png image/jpeg image/webp image/gif image/bmp image/svg+xml 2>/dev/null || true
-    fi
+    # Apply XDG file-type family defaults (video, images, pdf, files, browser)
+    "$LOCAL_BIN/defaults-set" --apply || true
 
     log "Applying default theme: $DEFAULT_THEME"
     "$LOCAL_BIN/theme-set" "$DEFAULT_THEME"

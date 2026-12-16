@@ -38,6 +38,9 @@ for helper in theme-set defaults-set launch-terminal launch-editor launch-browse
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
+# Apply XDG file-type family defaults (video, images, pdf, files, browser)
+"$LOCAL_BIN/defaults-set" --apply || true
+
 # Reload Sway (preserving current monitor layout & Hz)
 if [ -z "${SWAYSOCK:-}" ]; then
     SWAYSOCK="$(find "/run/user/$(id -u)" -maxdepth 1 -name 'sway-ipc.*.sock' 2>/dev/null | head -n 1 || true)"

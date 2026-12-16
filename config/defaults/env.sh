@@ -8,6 +8,9 @@ if [ -f "$_DEFAULTS_FILE" ]; then
     export VISUAL="${EDITOR:-nvim}"
     export BROWSER="${BROWSER:-helium}"
     export FILE_MANAGER="${FILE_MANAGER:-nautilus}"
+    export VIDEO_PLAYER="${VIDEO_PLAYER:-mpv}"
+    export IMAGE_VIEWER="${IMAGE_VIEWER:-imv}"
+    export PDF_VIEWER="${PDF_VIEWER:-helium}"
 fi
 unset _DEFAULTS_FILE
 

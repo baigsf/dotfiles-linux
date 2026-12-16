@@ -27,6 +27,9 @@ PanelWindow {
     property string currentEditor: "nvim"
     property string currentBrowser: "helium"
     property string currentFileManager: "nautilus"
+    property string currentVideo: "mpv"
+    property string currentImage: "imv"
+    property string currentPdf: "helium"
 
     property string activeCategory: "terminal"
     property string customInput: ""
@@ -39,10 +42,13 @@ PanelWindow {
     }
 
     readonly property var categories: [
-        { key: "terminal",     label: "Terminal",     presets: ["ghostty", "alacritty", "kitty", "wezterm", "foot"] },
-        { key: "editor",       label: "Text Editor",  presets: ["nvim", "vim", "hx", "nano", "code", "zed"] },
-        { key: "browser",      label: "Browser",      presets: ["helium", "firefox", "chromium", "brave-browser", "zen-browser", "librewolf"] },
-        { key: "file_manager", label: "File Manager", presets: ["nautilus", "yazi", "ranger", "lf", "thunar"] }
+        { key: "terminal",     label: "Terminal",                 presets: ["ghostty", "alacritty", "kitty", "wezterm"] },
+        { key: "editor",       label: "Text Editor",              presets: ["nvim", "vim", "hx", "nano", "code", "zed"] },
+        { key: "browser",      label: "Browser",                  presets: ["helium", "firefox", "chromium", "brave-browser", "zen-browser"] },
+        { key: "file_manager", label: "File Manager",             presets: ["nautilus", "yazi", "ranger", "lf", "thunar"] },
+        { key: "video",        label: "Video (mp4, mkv, webm…)",  presets: ["mpv", "vlc"] },
+        { key: "image",        label: "Images (png, jpg, webp…)", presets: ["imv", "loupe", "helium"] },
+        { key: "pdf",          label: "PDF Documents",            presets: ["helium", "firefox", "zathura", "evince", "okular"] }
     ]
 
     function valueFor(key) {
@@ -50,6 +56,9 @@ PanelWindow {
         if (key === "editor") return currentEditor
         if (key === "browser") return currentBrowser
         if (key === "file_manager") return currentFileManager
+        if (key === "video") return currentVideo
+        if (key === "image") return currentImage
+        if (key === "pdf") return currentPdf
         return ""
     }
 
@@ -70,6 +79,9 @@ PanelWindow {
             else if (k === "EDITOR") currentEditor = v
             else if (k === "BROWSER") currentBrowser = v
             else if (k === "FILE_MANAGER") currentFileManager = v
+            else if (k === "VIDEO_PLAYER") currentVideo = v
+            else if (k === "IMAGE_VIEWER") currentImage = v
+            else if (k === "PDF_VIEWER") currentPdf = v
         }
     }
 
@@ -110,8 +122,8 @@ PanelWindow {
     }
 
     Rectangle {
-        width: 500
-        height: 440
+        width: 520
+        height: 540
         anchors.centerIn: parent
         radius: Theme.radius
         color: Theme.bg
@@ -149,101 +161,112 @@ PanelWindow {
                 }
             }
 
-            // Category rows
-            Repeater {
-                model: defaultsMenu.categories
+            // Category rows (scrollable)
+            Flickable {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                contentHeight: catListCol.implicitHeight
+                clip: true
 
-                Rectangle {
-                    required property var modelData
-                    readonly property bool selected: defaultsMenu.activeCategory === modelData.key
-                    readonly property string curVal: defaultsMenu.valueFor(modelData.key)
+                ColumnLayout {
+                    id: catListCol
+                    width: parent.width
+                    spacing: 8
 
-                    Layout.fillWidth: true
-                    implicitHeight: selected ? (catCol.implicitHeight + 20) : 42
-                    radius: Theme.radiusSmall
-                    color: selected ? Theme.bgAlt : "transparent"
-                    border.width: 1
-                    border.color: selected ? Theme.accent : Theme.border
+                    Repeater {
+                        model: defaultsMenu.categories
 
-                    ColumnLayout {
-                        id: catCol
-                        anchors {
-                            left: parent.left
-                            right: parent.right
-                            top: parent.top
-                            margins: 10
-                        }
-                        spacing: 8
+                        Rectangle {
+                            required property var modelData
+                            readonly property bool selected: defaultsMenu.activeCategory === modelData.key
+                            readonly property string curVal: defaultsMenu.valueFor(modelData.key)
 
-                        // Header row
-                        RowLayout {
                             Layout.fillWidth: true
+                            implicitHeight: selected ? (catCol.implicitHeight + 20) : 40
+                            radius: Theme.radiusSmall
+                            color: selected ? Theme.bgAlt : "transparent"
+                            border.width: 1
+                            border.color: selected ? Theme.accent : Theme.border
 
-                            Text {
-                                text: modelData.label
-                                color: Theme.fg
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 12
-                                font.bold: true
-                            }
+                            ColumnLayout {
+                                id: catCol
+                                anchors {
+                                    left: parent.left
+                                    right: parent.right
+                                    top: parent.top
+                                    margins: 10
+                                }
+                                spacing: 8
 
-                            Item { Layout.fillWidth: true }
-
-                            Text {
-                                text: curVal
-                                color: Theme.accent
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 12
-                                font.bold: true
-                            }
-                        }
-
-                        // Preset chips (visible when category is expanded)
-                        Flow {
-                            visible: selected
-                            Layout.fillWidth: true
-                            spacing: 6
-
-                            Repeater {
-                                model: modelData.presets
-
-                                Rectangle {
-                                    required property string modelData
-                                    readonly property bool isCurrent: modelData === curVal
-                                    implicitWidth: chipText.implicitWidth + 16
-                                    implicitHeight: 26
-                                    radius: Theme.radiusSmall
-                                    color: isCurrent ? Theme.accent : (cMouse.containsMouse ? Theme.surface : Theme.bg)
-                                    border.width: 1
-                                    border.color: isCurrent ? Theme.accent : Theme.border
+                                RowLayout {
+                                    Layout.fillWidth: true
 
                                     Text {
-                                        id: chipText
-                                        anchors.centerIn: parent
-                                        text: modelData
-                                        color: isCurrent ? Theme.accentFg : Theme.fg
+                                        text: modelData.label
+                                        color: Theme.fg
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 11
-                                        font.bold: isCurrent
+                                        font.pixelSize: 12
+                                        font.bold: true
                                     }
 
-                                    MouseArea {
-                                        id: cMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: defaultsMenu.applyDefault(defaultsMenu.activeCategory, modelData)
+                                    Item { Layout.fillWidth: true }
+
+                                    Text {
+                                        text: curVal
+                                        color: Theme.accent
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 12
+                                        font.bold: true
+                                    }
+                                }
+
+                                Flow {
+                                    visible: selected
+                                    Layout.fillWidth: true
+                                    spacing: 6
+
+                                    Repeater {
+                                        model: modelData.presets
+
+                                        Rectangle {
+                                            required property string modelData
+                                            readonly property bool isCurrent: modelData === curVal
+                                            implicitWidth: chipText.implicitWidth + 16
+                                            implicitHeight: 26
+                                            radius: Theme.radiusSmall
+                                            color: isCurrent ? Theme.accent : (cMouse.containsMouse ? Theme.surface : Theme.bg)
+                                            border.width: 1
+                                            border.color: isCurrent ? Theme.accent : Theme.border
+
+                                            Text {
+                                                id: chipText
+                                                anchors.centerIn: parent
+                                                text: modelData
+                                                color: isCurrent ? Theme.accentFg : Theme.fg
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: 11
+                                                font.bold: isCurrent
+                                            }
+
+                                            MouseArea {
+                                                id: cMouse
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: defaultsMenu.applyDefault(defaultsMenu.activeCategory, modelData)
+                                            }
+                                        }
                                     }
                                 }
                             }
-                        }
-                    }
 
-                    MouseArea {
-                        anchors.fill: parent
-                        z: -1
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: defaultsMenu.activeCategory = modelData.key
+                            MouseArea {
+                                anchors.fill: parent
+                                z: -1
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: defaultsMenu.activeCategory = modelData.key
+                            }
+                        }
                     }
                 }
             }
@@ -309,8 +332,6 @@ PanelWindow {
                     }
                 }
             }
-
-            Item { Layout.fillHeight: true }
 
             Text {
                 text: "Click a category & preset, or type a custom command   ·   Esc Close"
