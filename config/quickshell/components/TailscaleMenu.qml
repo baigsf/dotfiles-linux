@@ -57,6 +57,14 @@ PanelWindow {
             "    d = json.loads(raw)\n" +
             "except Exception:\n" +
             "    print(json.dumps({'state': 'Unavailable'})); raise SystemExit\n" +
+            "def ts_name(node, fallback=''):\n" +
+            "    dns = (node.get('DNSName') or '').rstrip('.').split('.')[0]\n" +
+            "    host = (node.get('HostName') or '').strip()\n" +
+            "    if dns:\n" +
+            "        return dns\n" +
+            "    if host and host.lower() != 'localhost':\n" +
+            "        return host\n" +
+            "    return fallback or host\n" +
             "s = d.get('Self') or {}\n" +
             "ips = s.get('TailscaleIPs') or []\n" +
             "ip = next((x for x in ips if '.' in x), ips[0] if ips else '')\n" +
@@ -65,7 +73,7 @@ PanelWindow {
             "    pips = p.get('TailscaleIPs') or []\n" +
             "    pip = next((x for x in pips if '.' in x), pips[0] if pips else '')\n" +
             "    peers.append({\n" +
-            "        'name': (p.get('HostName') or p.get('DNSName', '').split('.')[0] or pip),\n" +
+            "        'name': ts_name(p, pip),\n" +
             "        'ip': pip,\n" +
             "        'online': bool(p.get('Online', False)),\n" +
             "        'os': p.get('OS', '')\n" +
@@ -74,7 +82,7 @@ PanelWindow {
             "print(json.dumps({\n" +
             "    'state': d.get('BackendState', 'Stopped'),\n" +
             "    'selfIp': ip,\n" +
-            "    'selfName': s.get('HostName', ''),\n" +
+            "    'selfName': ts_name(s, ip),\n" +
             "    'tailnet': (d.get('CurrentTailnet') or {}).get('Name', ''),\n" +
             "    'authUrl': d.get('AuthURL', ''),\n" +
             "    'peers': peers\n" +
