@@ -32,7 +32,7 @@ case "$1" in
         if [ -L "$CURRENT_LINK" ]; then
             basename "$(readlink -f "$CURRENT_LINK")"
         else
-            echo "monochrome"
+            echo "gruvpink"
         fi
         exit 0
         ;;

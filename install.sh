@@ -8,7 +8,7 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 LOCAL_BIN="$HOME/.local/bin"
-DEFAULT_THEME="monochrome"
+DEFAULT_THEME="gruvpink"
 
 DOTFILES_ONLY=false
 NO_GREETD=false
@@ -25,7 +25,7 @@ Usage: ./install.sh [OPTIONS]
 Options:
   --dotfiles-only   Skip DNF package installation & systemd setup; only copy dotfiles
   --no-greetd       Do not install/enable greetd + QuickShell greeter (launch sway from TTY instead)
-  --theme=<name>    Initial theme to apply (default: monochrome)
+  --theme=<name>    Initial theme to apply (default: gruvpink)
   -h, --help        Show this help
 EOF
             exit 0
@@ -456,7 +456,7 @@ Next steps:
   1. Reboot into your new Sway + QuickShell session:
        sudo reboot
      (Or if you passed --no-greetd, log in on TTY and run: sway)
-  2. Default theme is Monochrome (clean black & white).
+  2. Default theme is GruvPink (charcoal grey, pink, cream yellow).
      Switch themes anytime with:
        Super + Ctrl + T   (QuickShell Theme Menu)
        theme-set gruvbox  (or tokyo-night, catppuccin-mocha, nord, rose-pine, kanagawa)

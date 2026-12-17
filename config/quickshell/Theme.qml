@@ -7,23 +7,23 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    // Default palette: Monochrome (clean black & white)
-    property string name: "Monochrome"
-    property string themeId: "monochrome"
-    property color bg: "#0a0a0a"
-    property color bgAlt: "#141414"
-    property color surface: "#1f1f1f"
-    property color border: "#333333"
-    property color fg: "#f5f5f5"
-    property color fgMuted: "#8a8a8a"
-    property color accent: "#ffffff"
-    property color accentFg: "#0a0a0a"
-    property color secondary: "#d4d4d4"
-    property color green: "#e5e5e5"
-    property color yellow: "#c4c4c4"
-    property color red: "#ffffff"
-    property color cyan: "#b3b3b3"
-    property color wallpaper: "#050505"
+    // Default palette: GruvPink (charcoal grey, pink, cream yellow)
+    property string name: "GruvPink"
+    property string themeId: "gruvpink"
+    property color bg: "#131313"
+    property color bgAlt: "#1a1a1f"
+    property color surface: "#252530"
+    property color border: "#434353"
+    property color fg: "#f5f5d0"
+    property color fgMuted: "#a1a2a7"
+    property color accent: "#EA90A8"
+    property color accentFg: "#131313"
+    property color secondary: "#b8557d"
+    property color green: "#a6b2c7"
+    property color yellow: "#f5f5d0"
+    property color red: "#EA90A8"
+    property color cyan: "#919ab7"
+    property color wallpaper: "#0a0a0a"
 
     property string fontFamily: "JetBrainsMono Nerd Font"
     property int radius: 8

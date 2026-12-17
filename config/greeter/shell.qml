@@ -8,16 +8,16 @@ import Quickshell.Services.Greetd
 ShellRoot {
     id: greeterRoot
 
-    // Theme colors (defaults to Monochrome; synced from /etc/greetd/theme-colors.json)
-    property color bg: "#0a0a0a"
-    property color bgAlt: "#141414"
-    property color surface: "#1f1f1f"
-    property color border: "#333333"
-    property color fg: "#f5f5f5"
-    property color fgMuted: "#8a8a8a"
-    property color accent: "#ffffff"
-    property color accentFg: "#0a0a0a"
-    property color wallpaper: "#050505"
+    // Theme colors (defaults to GruvPink; synced from /etc/greetd/theme-colors.json)
+    property color bg: "#131313"
+    property color bgAlt: "#1a1a1f"
+    property color surface: "#252530"
+    property color border: "#434353"
+    property color fg: "#f5f5d0"
+    property color fgMuted: "#a1a2a7"
+    property color accent: "#EA90A8"
+    property color accentFg: "#131313"
+    property color wallpaper: "#0a0a0a"
     property string fontFamily: "JetBrainsMono Nerd Font"
 
     // Login state
