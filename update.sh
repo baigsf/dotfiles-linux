@@ -38,11 +38,13 @@ for helper in theme-set defaults-set launch-terminal launch-editor launch-browse
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
-# Open T3 Code remote environment port (3773/tcp) in firewalld
-if command -v firewall-cmd >/dev/null 2>&1 && systemctl is-active --quiet firewalld; then
-    echo "==> Opening port 3773/tcp in firewalld"
-    sudo firewall-cmd --permanent --add-port=3773/tcp >/dev/null 2>&1 || true
-    sudo firewall-cmd --reload >/dev/null 2>&1 || true
+# Ensure sway-session.target & xdg-desktop-portal are active so Electron/AppImage apps (e.g. T3 Code) always detect dark mode
+if command -v systemctl >/dev/null 2>&1; then
+    echo "==> Activating sway-session.target & xdg-desktop-portal (dark mode)"
+    dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway GTK_THEME=Adwaita:dark ADW_DEBUG_COLOR_SCHEME=prefer-dark >/dev/null 2>&1 || true
+    systemctl --user reset-failed xdg-desktop-portal.service >/dev/null 2>&1 || true
+    systemctl --user start sway-session.target >/dev/null 2>&1 || true
+    systemctl --user restart xdg-desktop-portal-gtk.service xdg-desktop-portal.service >/dev/null 2>&1 || true
 fi
 
 # Reload Sway (preserving current monitor layout & Hz)
@@ -62,8 +64,12 @@ if command -v quickshell >/dev/null 2>&1; then
     echo "==> Restarting QuickShell"
     pkill -x quickshell 2>/dev/null || true
     sleep 0.3
-    (cd "$HOME" && nohup quickshell >/dev/null 2>&1 &)
-    disown || true
+    if [ -n "${SWAYSOCK:-}" ] && command -v swaymsg >/dev/null 2>&1; then
+        swaymsg exec "sh -c 'cd \"\$HOME\" && exec env GTK_THEME=Adwaita:dark ADW_DEBUG_COLOR_SCHEME=prefer-dark XDG_CURRENT_DESKTOP=sway quickshell'" >/dev/null 2>&1 || true
+    else
+        (cd "$HOME" && env GTK_THEME=Adwaita:dark ADW_DEBUG_COLOR_SCHEME=prefer-dark XDG_CURRENT_DESKTOP=sway nohup quickshell >/dev/null 2>&1 &)
+        disown || true
+    fi
 fi
 
 echo "==> Done!"

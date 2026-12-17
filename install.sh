@@ -70,6 +70,7 @@ install_packages() {
     local pkgs=(
         # Sway & Wayland core
         sway
+        sway-systemd
         swaybg
         swaylock
         swayidle
