@@ -21,7 +21,10 @@ PanelWindow {
     // Live system status state
     property string wifiSsid: ""
     property bool wifiConnected: false
-    property bool tailscaleConnected: false
+    property string tailscaleState: "Stopped"
+    readonly property bool tailscaleConnected: tailscaleState === "Running"
+    readonly property bool tailscaleNeedsLogin: tailscaleState === "NeedsLogin"
+    property var pendingTsCmd: []
     property int volumePercent: 100
     property bool volumeMuted: false
     property string batteryText: ""
@@ -38,7 +41,7 @@ PanelWindow {
         command: [
             "sh", "-c",
             "wifi=$(nmcli -t -f ACTIVE,SSID dev wifi 2>/dev/null | awk -F: '$1==\"yes\"{print $2; exit}'); " +
-            "ts=$(tailscale status --json 2>/dev/null | grep -q '\"BackendState\": \"Running\"' && echo 1 || echo 0); " +
+            "ts=$(tailscale status --json 2>/dev/null | sed -n 's/.*\"BackendState\":[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p' | head -n1); " +
             "vol=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null || true); " +
             "bat=$(cat /sys/class/power_supply/BAT*/capacity 2>/dev/null | head -n1 || true); " +
             "printf 'WIFI=%s\\nTS=%s\\nVOL=%s\\nBAT=%s\\n' \"$wifi\" \"$ts\" \"$vol\" \"$bat\""
@@ -52,7 +55,8 @@ PanelWindow {
                     bar.wifiConnected = s.length > 0
                     bar.wifiSsid = s
                 } else if (line.startsWith("TS=")) {
-                    bar.tailscaleConnected = line.slice(3).trim() === "1"
+                    const ts = line.slice(3).trim()
+                    bar.tailscaleState = ts.length > 0 ? ts : "Stopped"
                 } else if (line.startsWith("VOL=")) {
                     const v = line.slice(4).trim()
                     bar.volumeMuted = v.indexOf("MUTED") !== -1
@@ -74,6 +78,12 @@ PanelWindow {
         running: true
         repeat: true
         onTriggered: statusPoll.running = true
+    }
+
+    Process {
+        id: tsToggleProc
+        command: bar.pendingTsCmd
+        onExited: statusPoll.running = true
     }
 
     Process {
@@ -177,7 +187,7 @@ PanelWindow {
             Layout.alignment: Qt.AlignVCenter
             spacing: 6
 
-            // Tailscale Widget Icon
+            // Tailscale Widget Icon (Omarchy 3x3 dot logo)
             Rectangle {
                 implicitWidth: 28
                 implicitHeight: 24
@@ -186,35 +196,32 @@ PanelWindow {
                 border.width: ShellState.activeMenu === "tailscale" || tsMouse.containsMouse ? 1 : 0
                 border.color: ShellState.activeMenu === "tailscale" ? Theme.accent : Theme.border
 
-                Text {
+                TailscaleIcon {
                     anchors.centerIn: parent
-                    text: "\uf0e8"
+                    iconSize: 13
                     color: ShellState.activeMenu === "tailscale" ? Theme.accentFg : (bar.tailscaleConnected ? Theme.fg : Theme.fgMuted)
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 13
-                }
-
-                // Active indicator dot when Tailscale is connected
-                Rectangle {
-                    visible: bar.tailscaleConnected && ShellState.activeMenu !== "tailscale"
-                    width: 5
-                    height: 5
-                    radius: 3
-                    color: Theme.accent
-                    anchors {
-                        top: parent.top
-                        right: parent.right
-                        topMargin: 4
-                        rightMargin: 4
-                    }
+                    badgeColor: Theme.red
+                    badgeBorderColor: ShellState.activeMenu === "tailscale" ? Theme.accent : (tsMouse.containsMouse ? Theme.surface : Theme.bg)
+                    crossed: !bar.tailscaleConnected && !bar.tailscaleNeedsLogin
+                    warning: bar.tailscaleNeedsLogin
                 }
 
                 MouseArea {
                     id: tsMouse
                     anchors.fill: parent
                     hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: ShellState.toggle("tailscale")
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.RightButton) {
+                            bar.pendingTsCmd = bar.tailscaleConnected ? ["tailscale", "down"] : ["tailscale", "up"]
+                            tsToggleProc.running = true
+                        } else if (mouse.button === Qt.MiddleButton) {
+                            statusPoll.running = true
+                        } else {
+                            ShellState.toggle("tailscale")
+                        }
+                    }
                 }
             }
 

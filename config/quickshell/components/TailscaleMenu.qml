@@ -165,12 +165,25 @@ PanelWindow {
                 Layout.fillWidth: true
                 spacing: 8
 
-                Text {
-                    text: "\uf0e8  TAILSCALE"
-                    color: Theme.fg
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 12
-                    font.bold: true
+                RowLayout {
+                    spacing: 8
+
+                    TailscaleIcon {
+                        iconSize: 13
+                        color: tsMenu.connected ? Theme.fg : Theme.fgMuted
+                        badgeColor: Theme.red
+                        badgeBorderColor: Theme.bg
+                        crossed: !tsMenu.connected && !tsMenu.needsLogin
+                        warning: tsMenu.needsLogin
+                    }
+
+                    Text {
+                        text: "TAILSCALE"
+                        color: Theme.fg
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 12
+                        font.bold: true
+                    }
                 }
 
                 Item { Layout.fillWidth: true }
