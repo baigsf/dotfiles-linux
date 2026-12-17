@@ -94,17 +94,6 @@ PanelWindow {
         onExited: statusPoll.running = true
     }
 
-    // Bottom hairline border
-    Rectangle {
-        anchors {
-            left: parent.left
-            right: parent.right
-            bottom: parent.bottom
-        }
-        height: 1
-        color: Theme.border
-    }
-
     RowLayout {
         anchors.fill: parent
         anchors.leftMargin: 10
