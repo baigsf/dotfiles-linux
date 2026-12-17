@@ -19,4 +19,5 @@ text-wrong-color=ff5555
 font=JetBrainsMono Nerd Font
 indicator-radius=90
 indicator-thickness=6
+indicator-idle-visible
 ignore-empty-password
