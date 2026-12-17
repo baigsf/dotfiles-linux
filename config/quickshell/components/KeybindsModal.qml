@@ -29,6 +29,8 @@ PanelWindow {
         { key: "Super + Ctrl + W",    desc: "Wallpaper Picker" },
         { key: "Super + Ctrl + D",    desc: "Default Apps Menu" },
         { key: "Super + Esc",         desc: "System / Power Menu" },
+        { key: "Super + L",           desc: "Lock Screen" },
+        { key: "Super + Shift + L",   desc: "Logout (Exit Sway)" },
         { key: "Super + I",           desc: "Wi-Fi Menu" },
         { key: "Super + B",           desc: "Bluetooth Menu" },
         { key: "Super + N",           desc: "Notification Center" },

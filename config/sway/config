@@ -105,8 +105,10 @@ bindsym $mod+Shift+8 move container to workspace number 8
 bindsym $mod+Shift+9 move container to workspace number 9
 bindsym $mod+Shift+0 move container to workspace number 10
 
-# Reload Sway config
+# Reload Sway config, Lock screen, and Logout
 bindsym $mod+Shift+r reload
+bindsym $mod+l exec swaylock -f
+bindsym $mod+Shift+l exit
 
 # -----------------------------------------------------------------------------
 # QuickShell Menus (Omarchy-style)

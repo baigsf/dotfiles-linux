@@ -78,6 +78,8 @@ cd ~/dotfiles-linux && ./update.sh
 | `Super + Shift + S` / `Print` | Screenshot region (saves to `~/Pictures/Screenshots` & copies to clipboard) |
 | `Shift + Print` | Fullscreen screenshot |
 | `Super + Shift + R` | Reload Sway config |
+| `Super + L` | Lock screen (`swaylock`) |
+| `Super + Shift + L` | Logout / Exit Sway |
 
 ---
 
