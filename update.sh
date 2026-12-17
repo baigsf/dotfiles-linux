@@ -38,15 +38,15 @@ for helper in theme-set defaults-set launch-terminal launch-editor launch-browse
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
-# Migrate QuickShell from errornointernet/quickshell COPR to official Fedora DNF repo
-if command -v dnf >/dev/null 2>&1; then
-    echo "==> Switching QuickShell from COPR to official Fedora DNF repo"
-    sudo dnf copr remove -y errornointernet/quickshell || true
-    if rpm -q quickshell >/dev/null 2>&1; then
-        sudo dnf distro-sync -y --refresh quickshell
-    else
-        sudo dnf install -y --refresh quickshell
-    fi
+# Install & enable QuickShell systemd user service (auto-restarts on crash/sleep/wake)
+mkdir -p "$CONFIG_DIR/systemd/user/sway-session.target.wants"
+install -m 0644 "$REPO_DIR/config/systemd/user/quickshell.service" "$CONFIG_DIR/systemd/user/quickshell.service"
+if command -v systemctl >/dev/null 2>&1; then
+    systemctl --user daemon-reload >/dev/null 2>&1 || true
+    systemctl --user enable quickshell.service >/dev/null 2>&1 || \
+        ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
+else
+    ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
 fi
 
 # Reload Sway (preserving current monitor layout & Hz)
@@ -64,13 +64,20 @@ fi
 pkill -SIGUSR2 ghostty 2>/dev/null || true
 if command -v quickshell >/dev/null 2>&1; then
     echo "==> Restarting QuickShell"
-    pkill -x quickshell 2>/dev/null || true
-    sleep 0.3
-    if [ -n "${SWAYSOCK:-}" ] && command -v swaymsg >/dev/null 2>&1; then
-        swaymsg exec "sh -c 'cd \"\$HOME\" && exec env GTK_THEME=Adwaita:dark ADW_DEBUG_COLOR_SCHEME=prefer-dark XDG_CURRENT_DESKTOP=sway quickshell'" >/dev/null 2>&1 || true
+    if command -v systemctl >/dev/null 2>&1 && systemctl --user is-active --quiet sway-session.target 2>/dev/null; then
+        systemctl --user stop quickshell.service >/dev/null 2>&1 || true
+        pkill -x quickshell 2>/dev/null || true
+        sleep 0.3
+        systemctl --user start quickshell.service
     else
-        (cd "$HOME" && env GTK_THEME=Adwaita:dark ADW_DEBUG_COLOR_SCHEME=prefer-dark XDG_CURRENT_DESKTOP=sway nohup quickshell >/dev/null 2>&1 &)
-        disown || true
+        pkill -x quickshell 2>/dev/null || true
+        sleep 0.3
+        if [ -n "${SWAYSOCK:-}" ] && command -v swaymsg >/dev/null 2>&1; then
+            swaymsg exec "sh -c 'cd \"\$HOME\" && exec env GTK_THEME=Adwaita:dark ADW_DEBUG_COLOR_SCHEME=prefer-dark XDG_CURRENT_DESKTOP=sway quickshell'" >/dev/null 2>&1 || true
+        else
+            (cd "$HOME" && env GTK_THEME=Adwaita:dark ADW_DEBUG_COLOR_SCHEME=prefer-dark XDG_CURRENT_DESKTOP=sway nohup quickshell >/dev/null 2>&1 &)
+            disown || true
+        fi
     fi
 fi
 

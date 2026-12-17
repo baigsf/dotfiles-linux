@@ -166,11 +166,12 @@ exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DE
 exec gnome-keyring-daemon --start --components=secrets
 exec gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
 exec gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'
-exec env GTK_THEME=Adwaita:dark ADW_DEBUG_COLOR_SCHEME=prefer-dark XDG_CURRENT_DESKTOP=sway quickshell
+# QuickShell is supervised by ~/.config/systemd/user/quickshell.service (bound to sway-session.target)
+# so it automatically restarts if it crashes during sleep, lock, or display power-cycling.
 exec swayidle -w \
     timeout 600 'swaylock -f' \
     timeout 900 'swaymsg "output * power off"' \
-    resume 'swaymsg "output * power on"' \
+    resume 'swaymsg "output * power on"; systemctl --user is-active --quiet quickshell.service || systemctl --user start quickshell.service' \
     before-sleep 'swaylock -f'
 
 # Saved monitor layout (managed by `save-displays` / `update.sh`)
