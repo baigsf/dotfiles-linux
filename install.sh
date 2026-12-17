@@ -54,9 +54,8 @@ install_packages() {
         exit 1
     fi
 
-    log "Enabling COPRs (QuickShell, Ghostty, Helium) and RPM Fusion (for mpv)"
+    log "Enabling COPRs (Ghostty, Helium) and RPM Fusion (for mpv)"
     sudo dnf install -y dnf-plugins-core || true
-    sudo dnf copr enable -y errornointernet/quickshell
     sudo dnf copr enable -y scottames/ghostty
     sudo dnf copr enable -y imput/helium
     sudo dnf install -y \

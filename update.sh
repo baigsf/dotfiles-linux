@@ -38,13 +38,15 @@ for helper in theme-set defaults-set launch-terminal launch-editor launch-browse
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
-# Ensure sway-session.target & xdg-desktop-portal are active so Electron/AppImage apps (e.g. T3 Code) always detect dark mode
-if command -v systemctl >/dev/null 2>&1; then
-    echo "==> Activating sway-session.target & xdg-desktop-portal (dark mode)"
-    dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway GTK_THEME=Adwaita:dark ADW_DEBUG_COLOR_SCHEME=prefer-dark >/dev/null 2>&1 || true
-    systemctl --user reset-failed xdg-desktop-portal.service >/dev/null 2>&1 || true
-    systemctl --user start sway-session.target >/dev/null 2>&1 || true
-    systemctl --user restart xdg-desktop-portal-gtk.service xdg-desktop-portal.service >/dev/null 2>&1 || true
+# Migrate QuickShell from errornointernet/quickshell COPR to official Fedora DNF repo
+if command -v dnf >/dev/null 2>&1; then
+    echo "==> Switching QuickShell from COPR to official Fedora DNF repo"
+    sudo dnf copr remove -y errornointernet/quickshell || true
+    if rpm -q quickshell >/dev/null 2>&1; then
+        sudo dnf distro-sync -y --refresh quickshell
+    else
+        sudo dnf install -y --refresh quickshell
+    fi
 fi
 
 # Reload Sway (preserving current monitor layout & Hz)
