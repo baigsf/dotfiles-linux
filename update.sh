@@ -50,9 +50,9 @@ else
     ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
 fi
 
-# Apply minimal Thunar UI (hide menubar; Ctrl+M toggles), JetBrainsMono Nerd Font Mono, and lighter GTK CSS
+# Apply minimal Thunar UI (hide menubar; Ctrl+M toggles), JetBrainsMono Nerd Font, and lighter GTK CSS
 if command -v gsettings >/dev/null 2>&1; then
-    gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font Mono 10' 2>/dev/null || true
+    gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font 10' 2>/dev/null || true
 fi
 if command -v xfconf-query >/dev/null 2>&1; then
     xfconf-query -c thunar -p /last-menubar-visible -n -t bool -s false 2>/dev/null || true

@@ -168,7 +168,7 @@ exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DE
 exec gnome-keyring-daemon --start --components=secrets
 exec gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
 exec gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'
-exec gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font Mono 10'
+exec gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font 10'
 # QuickShell is supervised by ~/.config/systemd/user/quickshell.service (bound to sway-session.target)
 # so it automatically restarts if it crashes during sleep, lock, or display power-cycling.
 exec swayidle -w \
