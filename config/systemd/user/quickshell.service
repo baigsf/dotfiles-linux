@@ -13,6 +13,7 @@ Environment=ADW_DEBUG_COLOR_SCHEME=prefer-dark
 Environment=XDG_CURRENT_DESKTOP=sway
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
 ExecStart=/usr/bin/quickshell
+KillMode=process
 Restart=always
 RestartSec=1
 

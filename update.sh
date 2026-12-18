@@ -50,18 +50,6 @@ else
     ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
 fi
 
-# Install adw-gtk3-theme (Fedora 45 no longer ships gnome-themes-extra / Adwaita-dark) & apply dark mode
-if command -v dnf >/dev/null 2>&1; then
-    echo "==> Installing adw-gtk3-theme for GTK3 dark mode"
-    sudo dnf install -y adw-gtk3-theme || true
-fi
-if command -v gsettings >/dev/null 2>&1; then
-    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
-    gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark' 2>/dev/null || true
-    gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font 10' 2>/dev/null || true
-fi
-rm -f "$CONFIG_DIR/theme/active-gtk3.css" "$CONFIG_DIR/theme/active-gtk4.css"
-
 # Reload Sway (preserving current monitor layout & Hz)
 if [ -z "${SWAYSOCK:-}" ]; then
     SWAYSOCK="$(find "/run/user/$(id -u)" -maxdepth 1 -name 'sway-ipc.*.sock' 2>/dev/null | head -n 1 || true)"
