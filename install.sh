@@ -443,6 +443,12 @@ install_dotfiles() {
     if command -v gsettings >/dev/null 2>&1; then
         gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
         gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font Mono 10' 2>/dev/null || true
+    fi
+
+    # Keep Thunar minimal (hide menubar by default; press Ctrl+M to toggle)
+    if command -v xfconf-query >/dev/null 2>&1; then
+        xfconf-query -c thunar -p /last-menubar-visible -n -t bool -s false 2>/dev/null || true
     fi
 
     # Apply XDG file-type family defaults (video, images, pdf, files, browser)

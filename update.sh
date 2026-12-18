@@ -50,11 +50,14 @@ else
     ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
 fi
 
-# Write valid XDG hide overrides for bundled Thunar/xfce4-panel helper entries
-mkdir -p "$HOME/.local/share/applications"
-for junk in thunar-bulk-rename.desktop thunar-settings.desktop panel-desktop-handler.desktop panel-preferences.desktop; do
-    printf '[Desktop Entry]\nType=Application\nName=Hidden\nHidden=true\nNoDisplay=true\n' > "$HOME/.local/share/applications/$junk"
-done
+# Apply minimal Thunar UI (hide menubar; Ctrl+M toggles), JetBrainsMono Nerd Font Mono, and lighter GTK CSS
+if command -v gsettings >/dev/null 2>&1; then
+    gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font Mono 10' 2>/dev/null || true
+fi
+if command -v xfconf-query >/dev/null 2>&1; then
+    xfconf-query -c thunar -p /last-menubar-visible -n -t bool -s false 2>/dev/null || true
+fi
+"$LOCAL_BIN/theme-set" "$("$LOCAL_BIN/theme-set" --current)" >/dev/null 2>&1 || true
 
 # Reload Sway (preserving current monitor layout & Hz)
 if [ -z "${SWAYSOCK:-}" ]; then
