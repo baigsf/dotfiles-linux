@@ -106,7 +106,11 @@ install_packages() {
         nodejs
         npm
         helium-bin
-        nautilus
+        Thunar
+        tumbler
+        thunar-archive-plugin
+        thunar-volman
+        file-roller
         xdg-user-dirs
         gvfs
         gvfs-mtp
@@ -379,6 +383,7 @@ install_dotfiles() {
     copy_item "$REPO_DIR/config/defaults"   "$CONFIG_DIR/defaults"
     copy_item "$REPO_DIR/config/gtk-3.0"    "$CONFIG_DIR/gtk-3.0"
     copy_item "$REPO_DIR/config/gtk-4.0"    "$CONFIG_DIR/gtk-4.0"
+    copy_item "$REPO_DIR/config/Thunar"     "$CONFIG_DIR/Thunar"
     copy_item "$REPO_DIR/config/swaylock"   "$CONFIG_DIR/swaylock"
     copy_item "$REPO_DIR/config/imv"        "$CONFIG_DIR/imv"
     copy_item "$REPO_DIR/config/xdg-desktop-portal" "$CONFIG_DIR/xdg-desktop-portal"
