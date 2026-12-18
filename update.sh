@@ -50,7 +50,16 @@ else
     ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
 fi
 
-# Remove old custom GTK theme CSS so Thunar/GTK uses clean native Adwaita-dark
+# Install adw-gtk3-theme (Fedora 45 no longer ships gnome-themes-extra / Adwaita-dark) & apply dark mode
+if command -v dnf >/dev/null 2>&1; then
+    echo "==> Installing adw-gtk3-theme for GTK3 dark mode"
+    sudo dnf install -y adw-gtk3-theme || true
+fi
+if command -v gsettings >/dev/null 2>&1; then
+    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
+    gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark' 2>/dev/null || true
+    gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font 10' 2>/dev/null || true
+fi
 rm -f "$CONFIG_DIR/theme/active-gtk3.css" "$CONFIG_DIR/theme/active-gtk4.css"
 
 # Reload Sway (preserving current monitor layout & Hz)
@@ -77,9 +86,9 @@ if command -v quickshell >/dev/null 2>&1; then
         pkill -x quickshell 2>/dev/null || true
         sleep 0.3
         if [ -n "${SWAYSOCK:-}" ] && command -v swaymsg >/dev/null 2>&1; then
-            swaymsg exec "sh -c 'cd \"\$HOME\" && exec env GTK_THEME=Adwaita:dark ADW_DEBUG_COLOR_SCHEME=prefer-dark XDG_CURRENT_DESKTOP=sway quickshell'" >/dev/null 2>&1 || true
+            swaymsg exec "sh -c 'cd \"\$HOME\" && exec env GTK_THEME=adw-gtk3-dark ADW_DEBUG_COLOR_SCHEME=prefer-dark XDG_CURRENT_DESKTOP=sway quickshell'" >/dev/null 2>&1 || true
         else
-            (cd "$HOME" && env GTK_THEME=Adwaita:dark ADW_DEBUG_COLOR_SCHEME=prefer-dark XDG_CURRENT_DESKTOP=sway nohup quickshell >/dev/null 2>&1 &)
+            (cd "$HOME" && env GTK_THEME=adw-gtk3-dark ADW_DEBUG_COLOR_SCHEME=prefer-dark XDG_CURRENT_DESKTOP=sway nohup quickshell >/dev/null 2>&1 &)
             disown || true
         fi
     fi

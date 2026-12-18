@@ -79,7 +79,7 @@ install_packages() {
         gsettings-desktop-schemas
         dconf
         adwaita-icon-theme
-        gnome-themes-extra
+        adw-gtk3-theme
         fuse
         fuse-libs
         gnome-keyring
@@ -442,7 +442,7 @@ install_dotfiles() {
 
     if command -v gsettings >/dev/null 2>&1; then
         gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
-        gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark' 2>/dev/null || true
         gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font 10' 2>/dev/null || true
     fi
 
