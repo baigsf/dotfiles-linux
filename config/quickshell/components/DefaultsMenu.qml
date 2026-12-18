@@ -26,7 +26,7 @@ PanelWindow {
     property string currentTerminal: "ghostty"
     property string currentEditor: "nvim"
     property string currentBrowser: "zen-browser"
-    property string currentFileManager: "thunar"
+    property string currentFileManager: "nautilus"
     property string currentVideo: "celluloid"
     property string currentImage: "imv"
     property string currentPdf: "zen-browser"
@@ -45,7 +45,7 @@ PanelWindow {
         { key: "terminal",     label: "Terminal",                 presets: ["ghostty", "alacritty", "kitty", "wezterm"] },
         { key: "editor",       label: "Text Editor",              presets: ["nvim", "vim", "hx", "nano", "code", "zed"] },
         { key: "browser",      label: "Browser",                  presets: ["zen-browser", "helium", "firefox", "chromium", "brave-browser"] },
-        { key: "file_manager", label: "File Manager",             presets: ["thunar", "yazi", "ranger", "lf", "nautilus"] },
+        { key: "file_manager", label: "File Manager",             presets: ["nautilus", "yazi", "ranger", "lf", "thunar"] },
         { key: "video",        label: "Video (mp4, mkv, webm…)",  presets: ["celluloid", "mpv", "vlc"] },
         { key: "image",        label: "Images (png, jpg, webp…)", presets: ["imv", "loupe", "zen-browser", "helium"] },
         { key: "pdf",          label: "PDF Documents",            presets: ["zen-browser", "helium", "firefox", "zathura", "evince", "okular"] }

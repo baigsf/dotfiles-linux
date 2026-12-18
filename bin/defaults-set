@@ -10,7 +10,7 @@ if [ ! -f "$DEFAULTS_FILE" ]; then
 TERMINAL="ghostty"
 EDITOR="nvim"
 BROWSER="zen-browser"
-FILE_MANAGER="thunar"
+FILE_MANAGER="nautilus"
 VIDEO_PLAYER="celluloid"
 IMAGE_VIEWER="imv"
 PDF_VIEWER="zen-browser"
@@ -61,7 +61,7 @@ resolve_desktop() {
         firefox)   candidates=("firefox.desktop" "org.mozilla.firefox.desktop") ;;
         chromium)  candidates=("chromium-browser.desktop" "chromium.desktop") ;;
         nautilus)  candidates=("org.gnome.Nautilus.desktop" "nautilus.desktop") ;;
-        thunar)    candidates=("thunar.desktop" "org.xfce.Thunar.desktop") ;;
+        thunar)    candidates=("thunar.desktop") ;;
         zathura)   candidates=("org.pwmt.zathura.desktop" "zathura.desktop") ;;
         evince)    candidates=("org.gnome.Evince.desktop" "evince.desktop") ;;
         okular)    candidates=("org.kde.okular.desktop" "okular.desktop") ;;
@@ -122,7 +122,7 @@ apply_all_mimes() {
     apply_mime_family "VIDEO_PLAYER" "${VIDEO_PLAYER:-celluloid}"
     apply_mime_family "IMAGE_VIEWER" "${IMAGE_VIEWER:-imv}"
     apply_mime_family "PDF_VIEWER"   "${PDF_VIEWER:-zen-browser}"
-    apply_mime_family "FILE_MANAGER" "${FILE_MANAGER:-thunar}"
+    apply_mime_family "FILE_MANAGER" "${FILE_MANAGER:-nautilus}"
     apply_mime_family "BROWSER"      "${BROWSER:-zen-browser}"
 }
 
@@ -134,7 +134,7 @@ Examples:
   defaults-set terminal ghostty
   defaults-set editor nvim
   defaults-set browser helium
-  defaults-set file_manager thunar
+  defaults-set file_manager nautilus
   defaults-set video mpv          # applies to mp4, mkv, webm, avi, mov, etc.
   defaults-set image imv          # applies to png, jpg, webp, gif, svg, avif, etc.
   defaults-set pdf helium         # applies to pdf

@@ -7,7 +7,7 @@ if [ -f "$_DEFAULTS_FILE" ]; then
     export EDITOR="${EDITOR:-nvim}"
     export VISUAL="${EDITOR:-nvim}"
     export BROWSER="${BROWSER:-zen-browser}"
-    export FILE_MANAGER="${FILE_MANAGER:-thunar}"
+    export FILE_MANAGER="${FILE_MANAGER:-nautilus}"
     export VIDEO_PLAYER="${VIDEO_PLAYER:-celluloid}"
     export IMAGE_VIEWER="${IMAGE_VIEWER:-imv}"
     export PDF_VIEWER="${PDF_VIEWER:-zen-browser}"

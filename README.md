@@ -7,8 +7,8 @@ I got tired of dealing with Arch and bleeding-edge breakage — this is my clean
 ### Highlights
 - **Pure Sway (Wayland)** — vanilla Sway from official Fedora repos, 5px gaps, borderless windows, all-black `swaylock`, and `wdisplays` for monitor layout (`save-displays` persists exact positions & refresh rates across reloads and reboots).
 - **All-QuickShell UI** — Login greeter (`greetd` + `Quickshell.Services.Greetd`), centered 12-hour clock with clickable calendar, icon-only status bar, App Launcher, Main Menu, Live Theme Switcher, Wallpaper Picker, Defaults Menu, Wi-Fi Menu (`nmcli`), Bluetooth Menu (`Quickshell.Bluetooth`), Audio Menu (output/input volume + device switching), Notification Center + DND, Power Menu, and Keybindings Cheatsheet.
-- **Live Theme Switching** — boots into **GruvPink** (charcoal grey, pink, cream yellow) by default, with instant hot-switching to **Monochrome**, **Tokyo Night**, **Gruvbox**, **Catppuccin Mocha**, **Nord**, **Rosé Pine**, and **Kanagawa** across QuickShell, Sway, Ghostty, GTK/Thunar, and the login greeter.
-- **System-wide Dark Mode** — GTK3/GTK4/libadwaita, Thunar, and browser file chooser portals forced to `Adwaita-dark` / `prefer-dark` with live theme color overrides.
+- **Live Theme Switching** — boots into **GruvPink** (charcoal grey, pink, cream yellow) by default, with instant hot-switching to **Monochrome**, **Tokyo Night**, **Gruvbox**, **Catppuccin Mocha**, **Nord**, **Rosé Pine**, and **Kanagawa** across QuickShell, Sway, Ghostty, and the login greeter.
+- **System-wide Dark Mode** — GTK3/GTK4/libadwaita and browser file chooser portals forced to `Adwaita-dark` / `prefer-dark`.
 - **Standalone Install** — copies configs directly into `~/.config` and `~/.local/bin` (no repo symlinks required) and creates standard home directories.
 
 ---
@@ -37,7 +37,7 @@ cd ~/dotfiles-linux && ./update.sh
 ## Included Software
 - **WM & Shell**: `sway`, `swaybg`, `swaylock`, `swayidle`, `quickshell`, `greetd`, `wdisplays`
 - **Terminal & Shell**: `ghostty` (`JetBrainsMono Nerd Font Mono`), `zsh` (default), `starship`, `zoxide` (aliased to `cd`), `fzf`, `neovim`
-- **Apps**: `zen-browser` (default browser via Flathub), `helium-bin` (backup browser), `Thunar` (file manager), `celluloid` + `ffmpeg`, `imv` (image viewer), `discord` (DNF / RPM Fusion), `proton-vpn-gnome-desktop` (official Proton DNF repo), plus `Spotify`, `Gear Lever`, and `LocalSend` (Flathub, with `firewalld` port `53317` TCP/UDP opened automatically)
+- **Apps**: `zen-browser` (default browser via Flathub), `helium-bin` (backup browser), `nautilus` (file manager), `celluloid` + `ffmpeg`, `imv` (image viewer), `discord` (DNF / RPM Fusion), `proton-vpn-gnome-desktop` (official Proton DNF repo), plus `Spotify`, `Gear Lever`, and `LocalSend` (Flathub, with `firewalld` port `53317` TCP/UDP opened automatically)
 - **Utilities**: `grim`, `slurp`, `wl-clipboard`, `libnotify`, `brightnessctl`, `playerctl`, PipeWire, NetworkManager, BlueZ
 
 ---
@@ -64,7 +64,7 @@ cd ~/dotfiles-linux && ./update.sh
 | `Super + Return` | Default Terminal (`ghostty`) |
 | `Super + Shift + E` | Default Editor (`nvim`) |
 | `Super + Shift + B` | Default Browser (`zen-browser`) |
-| `Super + Shift + F` | Default File Manager (`thunar`) |
+| `Super + Shift + F` | Default File Manager (`nautilus`) |
 | `Super + W` / `Super + Q` | Close focused window |
 | `Super + F` | Toggle fullscreen |
 | `Super + T` | Toggle floating |
@@ -111,5 +111,5 @@ Change default apps anytime via `Super + Ctrl + D` or CLI:
 defaults-set terminal ghostty
 defaults-set editor nvim
 defaults-set browser zen-browser
-defaults-set file_manager thunar
+defaults-set file_manager nautilus
 ```

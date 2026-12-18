@@ -22,7 +22,6 @@ for pair in \
     "config/defaults:defaults" \
     "config/gtk-3.0:gtk-3.0" \
     "config/gtk-4.0:gtk-4.0" \
-    "config/Thunar:Thunar" \
     "config/swaylock:swaylock" \
     "config/imv:imv" \
     "config/xdg-desktop-portal:xdg-desktop-portal" \
@@ -50,15 +49,19 @@ else
     ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
 fi
 
-# Remove extra Thunar utility packages & hide bundled Thunar/xfce4-panel junk from launcher
+# Restore Nautilus and remove leftover Thunar packages/overrides
 if command -v dnf >/dev/null 2>&1; then
-    echo "==> Removing extra Thunar utility packages"
-    sudo dnf remove -y thunar-archive-plugin thunar-volman file-roller || true
+    echo "==> Restoring Nautilus and removing Thunar leftovers"
+    sudo dnf install -y nautilus || true
+    sudo dnf remove -y Thunar tumbler xfce4-panel thunar-archive-plugin thunar-volman file-roller || true
 fi
-mkdir -p "$HOME/.local/share/applications"
-for junk in thunar-bulk-rename.desktop thunar-settings.desktop panel-desktop-handler.desktop panel-preferences.desktop; do
-    printf '[Desktop Entry]\nHidden=true\nNoDisplay=true\n' > "$HOME/.local/share/applications/$junk"
-done
+rm -f \
+    "$HOME/.local/share/applications/thunar-bulk-rename.desktop" \
+    "$HOME/.local/share/applications/thunar-settings.desktop" \
+    "$HOME/.local/share/applications/panel-desktop-handler.desktop" \
+    "$HOME/.local/share/applications/panel-preferences.desktop"
+rm -rf "$CONFIG_DIR/Thunar" "$CONFIG_DIR/theme/active-gtk3.css" "$CONFIG_DIR/theme/active-gtk4.css"
+"$LOCAL_BIN/defaults-set" --apply >/dev/null 2>&1 || true
 
 # Reload Sway (preserving current monitor layout & Hz)
 if [ -z "${SWAYSOCK:-}" ]; then

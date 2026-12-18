@@ -106,7 +106,7 @@ install_packages() {
         nodejs
         npm
         helium-bin
-        Thunar
+        nautilus
         xdg-user-dirs
         gvfs
         gvfs-mtp
@@ -379,7 +379,6 @@ install_dotfiles() {
     copy_item "$REPO_DIR/config/defaults"   "$CONFIG_DIR/defaults"
     copy_item "$REPO_DIR/config/gtk-3.0"    "$CONFIG_DIR/gtk-3.0"
     copy_item "$REPO_DIR/config/gtk-4.0"    "$CONFIG_DIR/gtk-4.0"
-    copy_item "$REPO_DIR/config/Thunar"     "$CONFIG_DIR/Thunar"
     copy_item "$REPO_DIR/config/swaylock"   "$CONFIG_DIR/swaylock"
     copy_item "$REPO_DIR/config/imv"        "$CONFIG_DIR/imv"
     copy_item "$REPO_DIR/config/xdg-desktop-portal" "$CONFIG_DIR/xdg-desktop-portal"
@@ -403,11 +402,6 @@ install_dotfiles() {
         rm -f "$LOCAL_BIN/$helper"
         install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
         echo "  installed $LOCAL_BIN/$helper"
-    done
-
-    # Hide extra Thunar & xfce4-panel helper entries from the app launcher (keep only Thunar)
-    for junk in thunar-bulk-rename.desktop thunar-settings.desktop panel-desktop-handler.desktop panel-preferences.desktop; do
-        printf '[Desktop Entry]\nHidden=true\nNoDisplay=true\n' > "$HOME/.local/share/applications/$junk"
     done
 
     # Set zsh as default login shell

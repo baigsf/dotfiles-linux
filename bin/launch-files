@@ -6,7 +6,7 @@ DEFAULTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/defaults/defaults.conf"
 [ -f "$DEFAULTS_FILE" ] && source "$DEFAULTS_FILE"
 
 TERM_BIN="${TERMINAL:-ghostty}"
-FM_BIN="${FILE_MANAGER:-thunar}"
+FM_BIN="${FILE_MANAGER:-yazi}"
 
 case "$(basename "$FM_BIN")" in
     yazi|ranger|lf|mc|nnn|vifm)
