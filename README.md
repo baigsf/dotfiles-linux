@@ -1,15 +1,15 @@
 # Fedora Sway + QuickShell Dotfiles
 
-![Desktop Preview](assets/desktop.png)
+![Desktop Preview](assets/desktop-preview.png)
 
-I got tired of dealing with Arch and bleeding-edge breakage — this is my clean, minimal **Sway (Wayland) + QuickShell** setup built on top of **Fedora Server** for a fast, rock-solid, stable daily driver.
+I got tired of dealing with Arch and bleeding-edge breakage, so this is my clean, minimal **Sway (Wayland) + QuickShell** setup built on top of **Fedora Server** for a fast, rock-solid, stable daily driver.
 
 ### Highlights
-- **Pure Sway (Wayland)** — vanilla Sway from official Fedora repos, 5px gaps, borderless windows, all-black `swaylock`, and `wdisplays` for monitor layout (`save-displays` persists exact positions & refresh rates across reloads and reboots).
-- **All-QuickShell UI** — Login greeter (`greetd` + `Quickshell.Services.Greetd`), centered 12-hour clock with clickable calendar, icon-only status bar, App Launcher, Main Menu, Live Theme Switcher, Wallpaper Picker, Defaults Menu, Wi-Fi Menu (`nmcli`), Bluetooth Menu (`Quickshell.Bluetooth`), Audio Menu (output/input volume + device switching), Notification Center + DND, Power Menu, and Keybindings Cheatsheet.
-- **Live Theme Switching** — boots into **GruvPink** (charcoal grey, pink, cream yellow) by default, with instant hot-switching to **Monochrome**, **Tokyo Night**, **Gruvbox**, **Catppuccin Mocha**, **Nord**, **Rosé Pine**, and **Kanagawa** across QuickShell, Sway, Ghostty, and the login greeter.
-- **System-wide Dark Mode** — GTK3/GTK4/libadwaita, Thunar, and browser file chooser portals forced to `Adwaita-dark` / `prefer-dark`.
-- **Standalone Install** — copies configs directly into `~/.config` and `~/.local/bin` (no repo symlinks required) and creates standard home directories.
+- **Pure Sway (Wayland)**: vanilla Sway from official Fedora repos, 5px gaps, borderless windows, all-black `swaylock`, and `wdisplays` for monitor layout (`save-displays` persists exact positions & refresh rates across reloads and reboots).
+- **All-QuickShell UI**: Login greeter (`greetd` + `Quickshell.Services.Greetd`), centered 12-hour clock with clickable calendar, icon-only status bar, App Launcher, Main Menu, Live Theme Switcher, Wallpaper Picker, Defaults Menu, Wi-Fi Menu (`nmcli`), Bluetooth Menu (`Quickshell.Bluetooth`), Audio Menu (output/input volume + device switching), Notification Center + DND, Power Menu, and Keybindings Cheatsheet.
+- **Live Theme Switching**: boots into **GruvPink** (charcoal grey, pink, cream yellow) by default, with instant hot-switching to **Monochrome**, **Tokyo Night**, **Gruvbox**, **Catppuccin Mocha**, **Nord**, **Rosé Pine**, and **Kanagawa** across QuickShell, Sway, Ghostty, and the login greeter.
+- **System-wide Dark Mode**: GTK3/GTK4/libadwaita, Thunar, and browser file chooser portals forced to `Adwaita-dark` / `prefer-dark`.
+- **Standalone Install**: copies configs directly into `~/.config` and `~/.local/bin` (no repo symlinks required) and creates standard home directories.
 
 ---
 
@@ -23,9 +23,9 @@ sudo reboot
 ```
 
 ### Installer options
-- `./install.sh --dotfiles-only` — copy configs and apply default theme without running `dnf` or `systemd`.
-- `./install.sh --no-greetd` — skip `greetd` + QuickShell login greeter (start `sway` manually from TTY).
-- `./install.sh --theme=gruvbox` — choose a different initial theme (default: `gruvpink`).
+- `./install.sh --dotfiles-only`: copy configs and apply default theme without running `dnf` or `systemd`.
+- `./install.sh --no-greetd`: skip `greetd` + QuickShell login greeter (start `sway` manually from TTY).
+- `./install.sh --theme=gruvbox`: choose a different initial theme (default: `gruvpink`).
 
 ### Updating later
 ```bash
