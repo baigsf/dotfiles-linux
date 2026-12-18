@@ -50,20 +50,11 @@ else
     ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
 fi
 
-# Install Thunar only (no weak deps/extras), remove Nautilus, hide bundled helper entries, and sync theme/defaults
-if command -v dnf >/dev/null 2>&1; then
-    echo "==> Installing Thunar (no extra utilities) and removing Nautilus"
-    sudo dnf install -y --setopt=install_weak_deps=False Thunar || true
-    if rpm -q nautilus >/dev/null 2>&1; then
-        sudo dnf remove -y nautilus || true
-    fi
-fi
+# Write valid XDG hide overrides for bundled Thunar/xfce4-panel helper entries
 mkdir -p "$HOME/.local/share/applications"
 for junk in thunar-bulk-rename.desktop thunar-settings.desktop panel-desktop-handler.desktop panel-preferences.desktop; do
-    printf '[Desktop Entry]\nHidden=true\nNoDisplay=true\n' > "$HOME/.local/share/applications/$junk"
+    printf '[Desktop Entry]\nType=Application\nName=Hidden\nHidden=true\nNoDisplay=true\n' > "$HOME/.local/share/applications/$junk"
 done
-"$LOCAL_BIN/defaults-set" --apply >/dev/null 2>&1 || true
-"$LOCAL_BIN/theme-set" "$("$LOCAL_BIN/theme-set" --current)" >/dev/null 2>&1 || true
 
 # Reload Sway (preserving current monitor layout & Hz)
 if [ -z "${SWAYSOCK:-}" ]; then

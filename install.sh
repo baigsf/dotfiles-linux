@@ -407,7 +407,7 @@ install_dotfiles() {
 
     # Hide extra Thunar & xfce4-panel helper entries from the app launcher (keep only Thunar)
     for junk in thunar-bulk-rename.desktop thunar-settings.desktop panel-desktop-handler.desktop panel-preferences.desktop; do
-        printf '[Desktop Entry]\nHidden=true\nNoDisplay=true\n' > "$HOME/.local/share/applications/$junk"
+        printf '[Desktop Entry]\nType=Application\nName=Hidden\nHidden=true\nNoDisplay=true\n' > "$HOME/.local/share/applications/$junk"
     done
 
     # Set zsh as default login shell

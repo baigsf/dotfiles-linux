@@ -25,6 +25,13 @@ PanelWindow {
     property string query: ""
     property int selectedIndex: 0
 
+    readonly property var hiddenIds: [
+        "thunar-bulk-rename",
+        "thunar-settings",
+        "panel-desktop-handler",
+        "panel-preferences"
+    ]
+
     readonly property var filteredApps: {
         const all = DesktopEntries.applications.values
         const q = query.trim().toLowerCase()
@@ -32,6 +39,8 @@ PanelWindow {
         for (let i = 0; i < all.length; i++) {
             const app = all[i]
             if (!app || app.noDisplay) continue
+            const appId = (app.id || "").toLowerCase().replace(/\.desktop$/, "")
+            if (hiddenIds.indexOf(appId) !== -1) continue
             if (q.length === 0) {
                 list.push(app)
             } else {
