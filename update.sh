@@ -50,14 +50,8 @@ else
     ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
 fi
 
-# Apply minimal Thunar UI (hide menubar; Ctrl+M toggles), JetBrainsMono Nerd Font, and lighter GTK CSS
-if command -v gsettings >/dev/null 2>&1; then
-    gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font 10' 2>/dev/null || true
-fi
-if command -v xfconf-query >/dev/null 2>&1; then
-    xfconf-query -c thunar -p /last-menubar-visible -n -t bool -s false 2>/dev/null || true
-fi
-"$LOCAL_BIN/theme-set" "$("$LOCAL_BIN/theme-set" --current)" >/dev/null 2>&1 || true
+# Remove old custom GTK theme CSS so Thunar/GTK uses clean native Adwaita-dark
+rm -f "$CONFIG_DIR/theme/active-gtk3.css" "$CONFIG_DIR/theme/active-gtk4.css"
 
 # Reload Sway (preserving current monitor layout & Hz)
 if [ -z "${SWAYSOCK:-}" ]; then

@@ -12,6 +12,6 @@
 - **Standalone install**: `install.sh` copies configs directly into `~/.config/` and `~/.local/bin/` (no symlinks back to the git repo) and creates standard home directories.
 - **Defaults**:
   - Shell: `zsh` (`~/.zshrc`) with Starship + Zoxide (`--cmd cd`)
-  - Theme: `gruvpink` by default (`theme-set` syncs QuickShell, Sway, Ghostty, GTK/Thunar, and the QuickShell `greetd` greeter)
+  - Theme: `gruvpink` by default (`theme-set` syncs QuickShell, Sway, Ghostty, and the QuickShell `greetd` greeter)
   - Apps: `ghostty`, `nvim`, `helium`, `thunar`, `imv`, `celluloid`, `wdisplays`
   - Firewall: keep Fedora's default `firewalld`
