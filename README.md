@@ -37,7 +37,7 @@ cd ~/dotfiles-linux && ./update.sh
 ## Included Software
 - **WM & Shell**: `sway`, `swaybg`, `swaylock`, `swayidle`, `quickshell`, `greetd`, `wdisplays`
 - **Terminal & Shell**: `ghostty` (`JetBrainsMono Nerd Font Mono`), `zsh` (default), `starship`, `zoxide` (aliased to `cd`), `fzf`, `neovim`
-- **Apps**: `zen-browser` (default browser via Flathub), `helium-bin` (backup browser), `Thunar` (file manager + `tumbler` thumbnails & archive/volume plugins), `celluloid` + `ffmpeg`, `imv` (image viewer), `discord` (DNF / RPM Fusion), `proton-vpn-gnome-desktop` (official Proton DNF repo), plus `Spotify`, `Gear Lever`, and `LocalSend` (Flathub, with `firewalld` port `53317` TCP/UDP opened automatically)
+- **Apps**: `zen-browser` (default browser via Flathub), `helium-bin` (backup browser), `Thunar` (file manager), `celluloid` + `ffmpeg`, `imv` (image viewer), `discord` (DNF / RPM Fusion), `proton-vpn-gnome-desktop` (official Proton DNF repo), plus `Spotify`, `Gear Lever`, and `LocalSend` (Flathub, with `firewalld` port `53317` TCP/UDP opened automatically)
 - **Utilities**: `grim`, `slurp`, `wl-clipboard`, `libnotify`, `brightnessctl`, `playerctl`, PipeWire, NetworkManager, BlueZ
 
 ---

@@ -50,16 +50,15 @@ else
     ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
 fi
 
-# Switch file manager from Nautilus to Thunar + sync MIME defaults & GTK theme CSS
+# Remove extra Thunar utility packages & hide bundled Thunar/xfce4-panel junk from launcher
 if command -v dnf >/dev/null 2>&1; then
-    echo "==> Installing Thunar & plugins (and removing Nautilus)"
-    sudo dnf install -y --skip-unavailable Thunar tumbler thunar-archive-plugin thunar-volman file-roller || true
-    if rpm -q nautilus >/dev/null 2>&1; then
-        sudo dnf remove -y nautilus || true
-    fi
+    echo "==> Removing extra Thunar utility packages"
+    sudo dnf remove -y thunar-archive-plugin thunar-volman file-roller || true
 fi
-"$LOCAL_BIN/defaults-set" --apply >/dev/null 2>&1 || true
-"$LOCAL_BIN/theme-set" "$("$LOCAL_BIN/theme-set" --current)" >/dev/null 2>&1 || true
+mkdir -p "$HOME/.local/share/applications"
+for junk in thunar-bulk-rename.desktop thunar-settings.desktop panel-desktop-handler.desktop panel-preferences.desktop; do
+    printf '[Desktop Entry]\nHidden=true\nNoDisplay=true\n' > "$HOME/.local/share/applications/$junk"
+done
 
 # Reload Sway (preserving current monitor layout & Hz)
 if [ -z "${SWAYSOCK:-}" ]; then

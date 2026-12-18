@@ -107,10 +107,6 @@ install_packages() {
         npm
         helium-bin
         Thunar
-        tumbler
-        thunar-archive-plugin
-        thunar-volman
-        file-roller
         xdg-user-dirs
         gvfs
         gvfs-mtp
@@ -407,6 +403,11 @@ install_dotfiles() {
         rm -f "$LOCAL_BIN/$helper"
         install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
         echo "  installed $LOCAL_BIN/$helper"
+    done
+
+    # Hide extra Thunar & xfce4-panel helper entries from the app launcher (keep only Thunar)
+    for junk in thunar-bulk-rename.desktop thunar-settings.desktop panel-desktop-handler.desktop panel-preferences.desktop; do
+        printf '[Desktop Entry]\nHidden=true\nNoDisplay=true\n' > "$HOME/.local/share/applications/$junk"
     done
 
     # Set zsh as default login shell
