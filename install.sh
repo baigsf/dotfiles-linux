@@ -385,6 +385,7 @@ install_dotfiles() {
     copy_item "$REPO_DIR/config/imv"        "$CONFIG_DIR/imv"
     copy_item "$REPO_DIR/config/xdg-desktop-portal" "$CONFIG_DIR/xdg-desktop-portal"
     copy_item "$REPO_DIR/config/starship.toml" "$CONFIG_DIR/starship.toml"
+    copy_item "$REPO_DIR/config/zshrc"      "$HOME/.zshrc"
     copy_item "$REPO_DIR/nvim"              "$CONFIG_DIR/nvim"
     copy_item "$REPO_DIR/themes"            "$CONFIG_DIR/theme/themes"
 
@@ -421,27 +422,14 @@ install_dotfiles() {
         fi
     fi
 
-    # Ensure ~/.local/bin is in PATH, defaults env is sourced, and starship/zoxide init in ~/.zshrc
-    touch "$HOME/.zshrc"
-    for rc in "$HOME/.zshrc" "$HOME/.bashrc"; do
-        if [ -f "$rc" ]; then
-            if ! grep -q '\.local/bin' "$rc"; then
-                printf '\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$rc"
-            fi
-            if ! grep -q 'defaults/env\.sh' "$rc"; then
-                printf '[ -f "$HOME/.config/defaults/env.sh" ] && source "$HOME/.config/defaults/env.sh"\n' >> "$rc"
-            fi
+    # Ensure ~/.local/bin is in PATH and defaults env is sourced in ~/.bashrc (fallback shell)
+    if [ -f "$HOME/.bashrc" ]; then
+        if ! grep -q '\.local/bin' "$HOME/.bashrc"; then
+            printf '\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$HOME/.bashrc"
         fi
-    done
-
-    if ! grep -q 'starship init zsh' "$HOME/.zshrc"; then
-        printf 'command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"\n' >> "$HOME/.zshrc"
-    fi
-    if ! grep -q 'zoxide init zsh' "$HOME/.zshrc"; then
-        printf 'command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh --cmd cd)"\n' >> "$HOME/.zshrc"
-    fi
-    if ! grep -q 'fzf --zsh' "$HOME/.zshrc"; then
-        printf 'command -v fzf >/dev/null 2>&1 && eval "$(fzf --zsh)"\n' >> "$HOME/.zshrc"
+        if ! grep -q 'defaults/env\.sh' "$HOME/.bashrc"; then
+            printf '[ -f "$HOME/.config/defaults/env.sh" ] && source "$HOME/.config/defaults/env.sh"\n' >> "$HOME/.bashrc"
+        fi
     fi
 
     if command -v gsettings >/dev/null 2>&1; then

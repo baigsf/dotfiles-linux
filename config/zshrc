@@ -1,0 +1,35 @@
+# =============================================================================
+# Zsh Configuration (~/.zshrc)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# PATH (User Scripts & Local Binaries)
+# -----------------------------------------------------------------------------
+export PATH="$HOME/.local/bin:$PATH"
+
+# -----------------------------------------------------------------------------
+# Environment & Default Apps (managed by `defaults-set` / Super+Ctrl+D)
+# -----------------------------------------------------------------------------
+[ -f "$HOME/.config/defaults/env.sh" ] && source "$HOME/.config/defaults/env.sh"
+
+# -----------------------------------------------------------------------------
+# Aliases
+# -----------------------------------------------------------------------------
+alias ts='tailscale'
+
+# -----------------------------------------------------------------------------
+# Shell Tools (Prompt, Smart cd, Fuzzy Finder)
+# -----------------------------------------------------------------------------
+# Starship prompt (~/.config/starship.toml)
+command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
+
+# Zoxide smart directory jumping (replaces `cd`)
+command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh --cmd cd)"
+
+# fzf fuzzy finder (Ctrl+R history, Ctrl+T files, Alt+C cd, **<Tab> completion)
+command -v fzf >/dev/null 2>&1 && eval "$(fzf --zsh)"
+
+# -----------------------------------------------------------------------------
+# Local Overrides (Optional — never overwritten by ./update.sh)
+# -----------------------------------------------------------------------------
+[ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"

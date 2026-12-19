@@ -35,15 +35,11 @@ for pair in \
     cp -R "$src" "$dst"
 done
 
+install -m 0644 "$REPO_DIR/config/zshrc" "$HOME/.zshrc"
+
 for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files launch-agent save-displays wallpaper-set screenshot; do
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
-
-# Enable fzf zsh keybindings & completion (Ctrl+R history, Ctrl+T files, Alt+C cd)
-touch "$HOME/.zshrc"
-if ! grep -q 'fzf --zsh' "$HOME/.zshrc"; then
-    printf 'command -v fzf >/dev/null 2>&1 && eval "$(fzf --zsh)"\n' >> "$HOME/.zshrc"
-fi
 
 # Install & enable QuickShell systemd user service (auto-restarts on crash/sleep/wake)
 mkdir -p "$CONFIG_DIR/systemd/user/sway-session.target.wants"
