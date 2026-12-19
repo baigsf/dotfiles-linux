@@ -29,6 +29,91 @@ PanelWindow {
     property bool volumeMuted: false
     property string batteryText: ""
     property bool hasBattery: false
+    property real wsWheelAccum: 0
+
+    // Omarchy-style workspaces: persistent 1..5 plus any open higher/named workspaces
+    readonly property var workspaceItems: {
+        const wsList = I3.workspaces.values
+        const byNum = {}
+        const extras = []
+
+        for (let i = 0; i < wsList.length; i++) {
+            const ws = wsList[i]
+            if (!ws) continue
+            if (ws.number > 0) {
+                byNum[ws.number] = ws
+            } else {
+                extras.push({
+                    number: -1,
+                    name: ws.name,
+                    label: ws.name,
+                    workspace: ws
+                })
+            }
+        }
+
+        const items = []
+        for (let n = 1; n <= 5; n++) {
+            const ws = byNum[n] || null
+            items.push({
+                number: n,
+                name: ws ? ws.name : String(n),
+                label: String(n),
+                workspace: ws
+            })
+        }
+
+        const higherNums = Object.keys(byNum)
+            .map(k => parseInt(k, 10))
+            .filter(n => n > 5)
+            .sort((a, b) => a - b)
+
+        for (let i = 0; i < higherNums.length; i++) {
+            const n = higherNums[i]
+            const ws = byNum[n]
+            items.push({
+                number: n,
+                name: ws.name,
+                label: n === 10 ? "0" : String(n),
+                workspace: ws
+            })
+        }
+
+        return items.concat(extras)
+    }
+
+    function switchWorkspace(item) {
+        if (!item) return
+        if (item.number > 0) {
+            I3.dispatch("workspace number " + item.number)
+        } else {
+            I3.dispatch("workspace " + item.name)
+        }
+    }
+
+    function scrollWorkspaces(angleDeltaY) {
+        if (angleDeltaY === 0) return
+        bar.wsWheelAccum += angleDeltaY
+        const steps = bar.wsWheelAccum >= 120
+            ? Math.floor(bar.wsWheelAccum / 120)
+            : (bar.wsWheelAccum <= -120 ? Math.ceil(bar.wsWheelAccum / 120) : 0)
+        if (steps === 0) return
+        bar.wsWheelAccum -= steps * 120
+
+        const items = bar.workspaceItems
+        let idx = -1
+        for (let i = 0; i < items.length; i++) {
+            if (items[i].workspace && items[i].workspace.focused) {
+                idx = i
+                break
+            }
+        }
+        if (idx === -1) return
+        const nextIdx = Math.max(0, Math.min(items.length - 1, idx - steps))
+        if (nextIdx !== idx) {
+            bar.switchWorkspace(items[nextIdx])
+        }
+    }
 
     SystemClock {
         id: clock
@@ -142,38 +227,55 @@ PanelWindow {
                 }
             }
 
-            // Sway Workspaces (via Sway's i3-compatible IPC)
-            Repeater {
-                model: I3.workspaces
+            // Sway Workspaces (Omarchy-style: persistent 1..5, rounded square for active, dimmed numbers for empty)
+            RowLayout {
+                Layout.alignment: Qt.AlignVCenter
+                Layout.leftMargin: 2
+                spacing: 2
 
-                delegate: Rectangle {
-                    required property var modelData
-                    readonly property bool focused: modelData.focused
-                    readonly property bool urgent: modelData.urgent
+                Repeater {
+                    model: bar.workspaceItems
 
-                    implicitWidth: Math.max(24, wsText.implicitWidth + 12)
-                    implicitHeight: 22
-                    radius: Theme.radiusSmall
-                    color: focused ? Theme.accent : (urgent ? Theme.red : (wsMouse.containsMouse ? Theme.surface : Theme.bgAlt))
-                    border.width: 1
-                    border.color: focused ? Theme.accent : Theme.border
+                    delegate: Item {
+                        id: wsItem
+                        required property var modelData
+                        readonly property var ws: modelData.workspace
+                        readonly property bool occupied: ws !== null
+                        readonly property bool focused: ws !== null && ws.focused
+                        readonly property bool urgent: ws !== null && ws.urgent
 
-                    Text {
-                        id: wsText
-                        anchors.centerIn: parent
-                        text: modelData.name
-                        color: focused ? Theme.accentFg : Theme.fg
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 11
-                        font.bold: focused
-                    }
+                        implicitWidth: Math.max(20, wsText.implicitWidth + 8)
+                        implicitHeight: 24
 
-                    MouseArea {
-                        id: wsMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: I3.dispatch("workspace " + modelData.name)
+                        Text {
+                            id: wsText
+                            anchors.centerIn: parent
+                            // U+F14FB (nf-md-square_rounded / "󱓻") for active workspace, matching Omarchy
+                            text: wsItem.focused ? "\uDB85\uDCFB" : wsItem.modelData.label
+                            color: wsItem.urgent ? Theme.red : Theme.fg
+                            opacity: (wsItem.focused || wsItem.occupied) ? 1.0 : (wsMouse.containsMouse ? 0.85 : 0.5)
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
+                            scale: wsMouse.pressed ? 0.9 : 1.0
+                            renderType: Text.NativeRendering
+
+                            Behavior on opacity {
+                                NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
+                            }
+
+                            Behavior on scale {
+                                NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                            }
+                        }
+
+                        MouseArea {
+                            id: wsMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: bar.switchWorkspace(wsItem.modelData)
+                            onWheel: wheel => bar.scrollWorkspaces(wheel.angleDelta.y)
+                        }
                     }
                 }
             }
