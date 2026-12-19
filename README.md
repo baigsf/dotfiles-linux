@@ -1,6 +1,6 @@
 # Fedora Sway + QuickShell Dotfiles
 
-![Desktop Preview](assets/desktop-preview.png)
+![Desktop Preview](assets/desktop-preview-v2.png)
 
 I got tired of dealing with Arch and bleeding-edge breakage, so this is my clean, minimal **Sway (Wayland) + QuickShell** setup built on top of **Fedora Server** for a fast, rock-solid, stable daily driver.
 
