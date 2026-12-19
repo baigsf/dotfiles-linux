@@ -7,7 +7,7 @@ DEFAULTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/defaults/defaults.conf"
 
 TERM_BIN="${TERMINAL:-ghostty}"
 FM_BIN="${FILE_MANAGER:-thunar}"
-export GTK_THEME="${GTK_THEME:-adw-gtk3-dark}"
+export GTK_THEME="${GTK_THEME:-adw-gtk3-dark:dark}"
 
 case "$(basename "$FM_BIN")" in
     yazi|ranger|lf|mc|nnn|vifm)

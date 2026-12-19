@@ -8,7 +8,7 @@ StartLimitIntervalSec=0
 [Service]
 Type=simple
 WorkingDirectory=%h
-Environment=GTK_THEME=adw-gtk3-dark
+Environment=GTK_THEME=adw-gtk3-dark:dark
 Environment=ADW_DEBUG_COLOR_SCHEME=prefer-dark
 Environment=XDG_CURRENT_DESKTOP=sway
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin

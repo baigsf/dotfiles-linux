@@ -16,7 +16,7 @@ fi
 unset _DEFAULTS_FILE
 
 # Enforce dark mode for GTK apps & file choosers
-export GTK_THEME="adw-gtk3-dark"
+export GTK_THEME="adw-gtk3-dark:dark"
 
 # Simple eza aliases (uses terminal ANSI palette so it follows your active theme)
 if command -v eza >/dev/null 2>&1; then

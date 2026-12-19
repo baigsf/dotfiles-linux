@@ -39,10 +39,9 @@ for helper in theme-set defaults-set launch-terminal launch-editor launch-browse
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
-# Install pavucontrol if missing
-if command -v dnf >/dev/null 2>&1 && ! rpm -q pavucontrol >/dev/null 2>&1; then
-    echo "==> Installing pavucontrol"
-    sudo dnf install -y pavucontrol
+# Refresh session GTK dark-mode env so GTK4 apps (e.g. pavucontrol) use dark variant immediately
+if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+    dbus-update-activation-environment --systemd GTK_THEME=adw-gtk3-dark:dark ADW_DEBUG_COLOR_SCHEME=prefer-dark >/dev/null 2>&1 || true
 fi
 
 # Install & enable QuickShell systemd user service (auto-restarts on crash/sleep/wake)
@@ -80,9 +79,9 @@ if command -v quickshell >/dev/null 2>&1; then
         pkill -x quickshell 2>/dev/null || true
         sleep 0.3
         if [ -n "${SWAYSOCK:-}" ] && command -v swaymsg >/dev/null 2>&1; then
-            swaymsg exec "sh -c 'cd \"\$HOME\" && exec env GTK_THEME=adw-gtk3-dark ADW_DEBUG_COLOR_SCHEME=prefer-dark XDG_CURRENT_DESKTOP=sway quickshell'" >/dev/null 2>&1 || true
+            swaymsg exec "sh -c 'cd \"\$HOME\" && exec env GTK_THEME=adw-gtk3-dark:dark ADW_DEBUG_COLOR_SCHEME=prefer-dark XDG_CURRENT_DESKTOP=sway quickshell'" >/dev/null 2>&1 || true
         else
-            (cd "$HOME" && env GTK_THEME=adw-gtk3-dark ADW_DEBUG_COLOR_SCHEME=prefer-dark XDG_CURRENT_DESKTOP=sway nohup quickshell >/dev/null 2>&1 &)
+            (cd "$HOME" && env GTK_THEME=adw-gtk3-dark:dark ADW_DEBUG_COLOR_SCHEME=prefer-dark XDG_CURRENT_DESKTOP=sway nohup quickshell >/dev/null 2>&1 &)
             disown || true
         fi
     fi
