@@ -26,6 +26,7 @@ PanelWindow {
     property int selectedIndex: 0
 
     readonly property var hiddenIds: [
+        "btop",
         "thunar-bulk-rename",
         "thunar-settings",
         "panel-desktop-handler",

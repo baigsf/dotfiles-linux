@@ -406,8 +406,8 @@ install_dotfiles() {
         echo "  installed $LOCAL_BIN/$helper"
     done
 
-    # Hide extra Thunar & xfce4-panel helper entries from the app launcher (keep only Thunar)
-    for junk in thunar-bulk-rename.desktop thunar-settings.desktop panel-desktop-handler.desktop panel-preferences.desktop; do
+    # Hide unwanted entries (btop, extra Thunar & xfce4-panel helpers) from the app launcher
+    for junk in btop.desktop thunar-bulk-rename.desktop thunar-settings.desktop panel-desktop-handler.desktop panel-preferences.desktop; do
         printf '[Desktop Entry]\nType=Application\nName=Hidden\nHidden=true\nNoDisplay=true\n' > "$HOME/.local/share/applications/$junk"
     done
 
