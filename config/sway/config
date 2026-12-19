@@ -150,6 +150,7 @@ bindsym $mod+k exec qs ipc call menu toggleKeybinds
 bindsym Print exec ~/.local/bin/screenshot region
 bindsym $mod+Shift+s exec ~/.local/bin/screenshot region
 bindsym Shift+Print exec ~/.local/bin/screenshot full
+bindsym $mod+Ctrl+s exec ~/.local/bin/screenshot full
 
 # -----------------------------------------------------------------------------
 # Audio & Brightness (PipeWire + brightnessctl)
