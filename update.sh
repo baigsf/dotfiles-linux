@@ -39,6 +39,12 @@ for helper in theme-set defaults-set launch-terminal launch-editor launch-browse
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
+# Install pavucontrol if missing
+if command -v dnf >/dev/null 2>&1 && ! rpm -q pavucontrol >/dev/null 2>&1; then
+    echo "==> Installing pavucontrol"
+    sudo dnf install -y pavucontrol
+fi
+
 # Install & enable QuickShell systemd user service (auto-restarts on crash/sleep/wake)
 mkdir -p "$CONFIG_DIR/systemd/user/sway-session.target.wants"
 install -m 0644 "$REPO_DIR/config/systemd/user/quickshell.service" "$CONFIG_DIR/systemd/user/quickshell.service"

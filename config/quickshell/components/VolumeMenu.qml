@@ -224,263 +224,6 @@ PanelWindow {
                 width: parent.width
                 spacing: 12
 
-                // Now Playing (MPRIS: Spotify, YouTube in browser, Celluloid, etc.)
-                ColumnLayout {
-                    visible: volumeMenu.activePlayer !== null
-                    Layout.fillWidth: true
-                    spacing: 8
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 6
-
-                        Text {
-                            text: "\uf001  NOW PLAYING"
-                            color: Theme.fg
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 12
-                            font.bold: true
-                        }
-
-                        Item { Layout.fillWidth: true }
-
-                        Text {
-                            readonly property string playerLabel: {
-                                const p = volumeMenu.activePlayer
-                                if (!p) return ""
-                                return p.identity || p.desktopEntry || ""
-                            }
-                            visible: playerLabel.length > 0
-                            text: (volumeMenu.activePlayer && volumeMenu.activePlayer.isPlaying ? "● " : "") + playerLabel
-                            color: volumeMenu.activePlayer && volumeMenu.activePlayer.isPlaying ? Theme.accent : Theme.fgMuted
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 10
-                            font.bold: volumeMenu.activePlayer ? volumeMenu.activePlayer.isPlaying : false
-                            elide: Text.ElideRight
-                            Layout.maximumWidth: 140
-                        }
-
-                        // Source switcher when 2+ players are active (e.g. Spotify + YouTube)
-                        Rectangle {
-                            visible: volumeMenu.mediaPlayers.length > 1
-                            implicitWidth: playerCycleText.implicitWidth + 10
-                            implicitHeight: 18
-                            radius: Theme.radiusSmall
-                            color: playerCycleMouse.containsMouse ? Theme.surface : Theme.bgAlt
-                            border.width: 1
-                            border.color: Theme.border
-
-                            Text {
-                                id: playerCycleText
-                                anchors.centerIn: parent
-                                text: (volumeMenu.activePlayerIndex + 1) + "/" + volumeMenu.mediaPlayers.length
-                                color: Theme.fgMuted
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 10
-                            }
-
-                            MouseArea {
-                                id: playerCycleMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: volumeMenu.cycleMediaPlayer()
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        implicitHeight: 68
-                        radius: Theme.radiusSmall
-                        color: Theme.bgAlt
-                        border.width: 1
-                        border.color: Theme.border
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.margins: 10
-                            spacing: 10
-
-                            // Track artwork / video thumbnail (fallback to music icon)
-                            Rectangle {
-                                implicitWidth: 48
-                                implicitHeight: 48
-                                radius: Theme.radiusSmall
-                                color: Theme.surface
-                                border.width: 1
-                                border.color: Theme.border
-                                clip: true
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    visible: artImage.status !== Image.Ready
-                                    text: "\uf001"
-                                    color: Theme.fgMuted
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: 16
-                                }
-
-                                Image {
-                                    id: artImage
-                                    anchors.fill: parent
-                                    source: volumeMenu.activePlayer && volumeMenu.activePlayer.trackArtUrl ? volumeMenu.activePlayer.trackArtUrl : ""
-                                    fillMode: Image.PreserveAspectCrop
-                                    asynchronous: true
-                                    smooth: true
-                                    visible: status === Image.Ready
-                                }
-                            }
-
-                            // Track / video title + artist/channel
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 2
-
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: {
-                                        const p = volumeMenu.activePlayer
-                                        if (!p) return ""
-                                        return (p.trackTitle && p.trackTitle.length > 0) ? p.trackTitle : (p.identity || "Playing")
-                                    }
-                                    color: Theme.fg
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: 12
-                                    font.bold: true
-                                    elide: Text.ElideRight
-                                    maximumLineCount: 1
-                                }
-
-                                Text {
-                                    Layout.fillWidth: true
-                                    readonly property string subText: {
-                                        const p = volumeMenu.activePlayer
-                                        if (!p) return ""
-                                        if (p.trackArtist && p.trackArtist.length > 0) return p.trackArtist
-                                        if (p.trackAlbum && p.trackAlbum.length > 0) return p.trackAlbum
-                                        return p.isPlaying ? "Playing" : "Paused"
-                                    }
-                                    visible: subText.length > 0
-                                    text: subText
-                                    color: Theme.fgMuted
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: 11
-                                    elide: Text.ElideRight
-                                    maximumLineCount: 1
-                                }
-                            }
-
-                            // Media transport controls (Prev / Play-Pause / Next)
-                            RowLayout {
-                                spacing: 4
-
-                                Rectangle {
-                                    readonly property bool canPrev: volumeMenu.activePlayer ? volumeMenu.activePlayer.canGoPrevious : false
-                                    implicitWidth: 26
-                                    implicitHeight: 26
-                                    radius: Theme.radiusSmall
-                                    color: prevMouse.containsMouse && canPrev ? Theme.surface : "transparent"
-                                    border.width: prevMouse.containsMouse && canPrev ? 1 : 0
-                                    border.color: Theme.border
-                                    opacity: canPrev ? 1.0 : 0.35
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: "\uf048"
-                                        color: Theme.fg
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 11
-                                    }
-
-                                    MouseArea {
-                                        id: prevMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: parent.canPrev ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                        onClicked: {
-                                            if (volumeMenu.activePlayer && volumeMenu.activePlayer.canGoPrevious) {
-                                                volumeMenu.activePlayer.previous()
-                                            }
-                                        }
-                                    }
-                                }
-
-                                Rectangle {
-                                    readonly property bool canToggle: volumeMenu.activePlayer ? volumeMenu.activePlayer.canTogglePlaying : false
-                                    readonly property bool playing: volumeMenu.activePlayer ? volumeMenu.activePlayer.isPlaying : false
-                                    implicitWidth: 28
-                                    implicitHeight: 28
-                                    radius: Theme.radiusSmall
-                                    color: playing ? Theme.accent : (playMouse.containsMouse && canToggle ? Theme.surface : Theme.bg)
-                                    border.width: 1
-                                    border.color: playing ? Theme.accent : Theme.border
-                                    opacity: canToggle ? 1.0 : 0.35
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: parent.playing ? "\uf04c" : "\uf04b"
-                                        color: parent.playing ? Theme.accentFg : Theme.fg
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 11
-                                    }
-
-                                    MouseArea {
-                                        id: playMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: parent.canToggle ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                        onClicked: {
-                                            if (volumeMenu.activePlayer && volumeMenu.activePlayer.canTogglePlaying) {
-                                                volumeMenu.activePlayer.togglePlaying()
-                                            }
-                                        }
-                                    }
-                                }
-
-                                Rectangle {
-                                    readonly property bool canNext: volumeMenu.activePlayer ? volumeMenu.activePlayer.canGoNext : false
-                                    implicitWidth: 26
-                                    implicitHeight: 26
-                                    radius: Theme.radiusSmall
-                                    color: nextMouse.containsMouse && canNext ? Theme.surface : "transparent"
-                                    border.width: nextMouse.containsMouse && canNext ? 1 : 0
-                                    border.color: Theme.border
-                                    opacity: canNext ? 1.0 : 0.35
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: "\uf051"
-                                        color: Theme.fg
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 11
-                                    }
-
-                                    MouseArea {
-                                        id: nextMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: parent.canNext ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                        onClicked: {
-                                            if (volumeMenu.activePlayer && volumeMenu.activePlayer.canGoNext) {
-                                                volumeMenu.activePlayer.next()
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Divider between Now Playing and Output
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.topMargin: 4
-                        implicitHeight: 1
-                        color: Theme.border
-                    }
-                }
-
                 // Output Volume Header
                 RowLayout {
                     Layout.fillWidth: true
@@ -809,6 +552,263 @@ PanelWindow {
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: volumeMenu.selectDevice(modelData.id)
+                            }
+                        }
+                    }
+                }
+
+                // Now Playing (MPRIS: Spotify, YouTube in browser, Celluloid, etc.)
+                ColumnLayout {
+                    visible: volumeMenu.activePlayer !== null
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    // Divider between Input and Now Playing
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.bottomMargin: 4
+                        implicitHeight: 1
+                        color: Theme.border
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+
+                        Text {
+                            text: "\uf001  NOW PLAYING"
+                            color: Theme.fg
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
+                            font.bold: true
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        Text {
+                            readonly property string playerLabel: {
+                                const p = volumeMenu.activePlayer
+                                if (!p) return ""
+                                return p.identity || p.desktopEntry || ""
+                            }
+                            visible: playerLabel.length > 0
+                            text: (volumeMenu.activePlayer && volumeMenu.activePlayer.isPlaying ? "● " : "") + playerLabel
+                            color: volumeMenu.activePlayer && volumeMenu.activePlayer.isPlaying ? Theme.accent : Theme.fgMuted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 10
+                            font.bold: volumeMenu.activePlayer ? volumeMenu.activePlayer.isPlaying : false
+                            elide: Text.ElideRight
+                            Layout.maximumWidth: 140
+                        }
+
+                        // Source switcher when 2+ players are active (e.g. Spotify + YouTube)
+                        Rectangle {
+                            visible: volumeMenu.mediaPlayers.length > 1
+                            implicitWidth: playerCycleText.implicitWidth + 10
+                            implicitHeight: 18
+                            radius: Theme.radiusSmall
+                            color: playerCycleMouse.containsMouse ? Theme.surface : Theme.bgAlt
+                            border.width: 1
+                            border.color: Theme.border
+
+                            Text {
+                                id: playerCycleText
+                                anchors.centerIn: parent
+                                text: (volumeMenu.activePlayerIndex + 1) + "/" + volumeMenu.mediaPlayers.length
+                                color: Theme.fgMuted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 10
+                            }
+
+                            MouseArea {
+                                id: playerCycleMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: volumeMenu.cycleMediaPlayer()
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: 68
+                        radius: Theme.radiusSmall
+                        color: Theme.bgAlt
+                        border.width: 1
+                        border.color: Theme.border
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.margins: 10
+                            spacing: 10
+
+                            // Track artwork / video thumbnail (fallback to music icon)
+                            Rectangle {
+                                implicitWidth: 48
+                                implicitHeight: 48
+                                radius: Theme.radiusSmall
+                                color: Theme.surface
+                                border.width: 1
+                                border.color: Theme.border
+                                clip: true
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    visible: artImage.status !== Image.Ready
+                                    text: "\uf001"
+                                    color: Theme.fgMuted
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 16
+                                }
+
+                                Image {
+                                    id: artImage
+                                    anchors.fill: parent
+                                    source: volumeMenu.activePlayer && volumeMenu.activePlayer.trackArtUrl ? volumeMenu.activePlayer.trackArtUrl : ""
+                                    fillMode: Image.PreserveAspectCrop
+                                    asynchronous: true
+                                    smooth: true
+                                    visible: status === Image.Ready
+                                }
+                            }
+
+                            // Track / video title + artist/channel
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 2
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: {
+                                        const p = volumeMenu.activePlayer
+                                        if (!p) return ""
+                                        return (p.trackTitle && p.trackTitle.length > 0) ? p.trackTitle : (p.identity || "Playing")
+                                    }
+                                    color: Theme.fg
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 12
+                                    font.bold: true
+                                    elide: Text.ElideRight
+                                    maximumLineCount: 1
+                                }
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    readonly property string subText: {
+                                        const p = volumeMenu.activePlayer
+                                        if (!p) return ""
+                                        if (p.trackArtist && p.trackArtist.length > 0) return p.trackArtist
+                                        if (p.trackAlbum && p.trackAlbum.length > 0) return p.trackAlbum
+                                        return p.isPlaying ? "Playing" : "Paused"
+                                    }
+                                    visible: subText.length > 0
+                                    text: subText
+                                    color: Theme.fgMuted
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 11
+                                    elide: Text.ElideRight
+                                    maximumLineCount: 1
+                                }
+                            }
+
+                            // Media transport controls (Prev / Play-Pause / Next)
+                            RowLayout {
+                                spacing: 4
+
+                                Rectangle {
+                                    readonly property bool canPrev: volumeMenu.activePlayer ? volumeMenu.activePlayer.canGoPrevious : false
+                                    implicitWidth: 26
+                                    implicitHeight: 26
+                                    radius: Theme.radiusSmall
+                                    color: prevMouse.containsMouse && canPrev ? Theme.surface : "transparent"
+                                    border.width: prevMouse.containsMouse && canPrev ? 1 : 0
+                                    border.color: Theme.border
+                                    opacity: canPrev ? 1.0 : 0.35
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "\uf048"
+                                        color: Theme.fg
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 11
+                                    }
+
+                                    MouseArea {
+                                        id: prevMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: parent.canPrev ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                        onClicked: {
+                                            if (volumeMenu.activePlayer && volumeMenu.activePlayer.canGoPrevious) {
+                                                volumeMenu.activePlayer.previous()
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    readonly property bool canToggle: volumeMenu.activePlayer ? volumeMenu.activePlayer.canTogglePlaying : false
+                                    readonly property bool playing: volumeMenu.activePlayer ? volumeMenu.activePlayer.isPlaying : false
+                                    implicitWidth: 28
+                                    implicitHeight: 28
+                                    radius: Theme.radiusSmall
+                                    color: playing ? Theme.accent : (playMouse.containsMouse && canToggle ? Theme.surface : Theme.bg)
+                                    border.width: 1
+                                    border.color: playing ? Theme.accent : Theme.border
+                                    opacity: canToggle ? 1.0 : 0.35
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: parent.playing ? "\uf04c" : "\uf04b"
+                                        color: parent.playing ? Theme.accentFg : Theme.fg
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 11
+                                    }
+
+                                    MouseArea {
+                                        id: playMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: parent.canToggle ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                        onClicked: {
+                                            if (volumeMenu.activePlayer && volumeMenu.activePlayer.canTogglePlaying) {
+                                                volumeMenu.activePlayer.togglePlaying()
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    readonly property bool canNext: volumeMenu.activePlayer ? volumeMenu.activePlayer.canGoNext : false
+                                    implicitWidth: 26
+                                    implicitHeight: 26
+                                    radius: Theme.radiusSmall
+                                    color: nextMouse.containsMouse && canNext ? Theme.surface : "transparent"
+                                    border.width: nextMouse.containsMouse && canNext ? 1 : 0
+                                    border.color: Theme.border
+                                    opacity: canNext ? 1.0 : 0.35
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "\uf051"
+                                        color: Theme.fg
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 11
+                                    }
+
+                                    MouseArea {
+                                        id: nextMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: parent.canNext ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                        onClicked: {
+                                            if (volumeMenu.activePlayer && volumeMenu.activePlayer.canGoNext) {
+                                                volumeMenu.activePlayer.next()
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

@@ -137,6 +137,7 @@ install_packages() {
         libspa-bluetooth
         wireplumber
         pipewire-utils
+        pavucontrol
 
         # Networking & Bluetooth
         NetworkManager
