@@ -30,7 +30,7 @@ PanelWindow {
         { id: "launcher",      icon: "\uf002", title: "Apps",          subtitle: "Launch applications",            shortcut: "Super+Space" },
         { id: "theme",         icon: "\uf1fc", title: "Theme",         subtitle: "Switch color theme (" + Theme.name + ")", shortcut: "Super+Ctrl+T" },
         { id: "wallpaper",     icon: "\uf03e", title: "Wallpaper",     subtitle: "Pick wallpaper from Downloads/Pictures",  shortcut: "Super+Ctrl+W" },
-        { id: "defaults",      icon: "\uf013", title: "Defaults",      subtitle: "Terminal, editor, browser, files", shortcut: "Super+Ctrl+D" },
+        { id: "defaults",      icon: "\uf013", title: "Defaults",      subtitle: "Terminal, editor, browser, files, agent", shortcut: "Super+Ctrl+D" },
         { id: "wifi",          icon: "\uf1eb", title: "Wi-Fi",         subtitle: "Manage wireless networks",       shortcut: "Super+I" },
         { id: "tailscale",     icon: "\uf0e8", title: "Tailscale",     subtitle: "Toggle VPN & copy peer IPs",     shortcut: "" },
         { id: "bluetooth",     icon: "\uf293", title: "Bluetooth",     subtitle: "Pair & connect devices",         shortcut: "Super+B" },

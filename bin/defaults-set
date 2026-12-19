@@ -11,6 +11,7 @@ TERMINAL="ghostty"
 EDITOR="nvim"
 BROWSER="zen-browser"
 FILE_MANAGER="thunar"
+AGENT="t3-code"
 VIDEO_PLAYER="celluloid"
 IMAGE_VIEWER="imv"
 PDF_VIEWER="zen-browser"
@@ -129,12 +130,13 @@ apply_all_mimes() {
 usage() {
     cat <<EOF
 Usage: defaults-set <key> <value> | --list | --apply
-Keys: terminal, editor, browser, file_manager, video, image, pdf
+Keys: terminal, editor, browser, file_manager, agent, video, image, pdf
 Examples:
   defaults-set terminal ghostty
   defaults-set editor nvim
   defaults-set browser helium
   defaults-set file_manager thunar
+  defaults-set agent t3-code
   defaults-set video mpv          # applies to mp4, mkv, webm, avi, mov, etc.
   defaults-set image imv          # applies to png, jpg, webp, gif, svg, avif, etc.
   defaults-set pdf helium         # applies to pdf
@@ -171,13 +173,14 @@ KEY_RAW="$(printf '%s' "$1" | tr '[:lower:]-' '[:upper:]_')"
 VALUE="$2"
 
 case "$KEY_RAW" in
-    TERMINAL|EDITOR|BROWSER|FILE_MANAGER|VIDEO_PLAYER|IMAGE_VIEWER|PDF_VIEWER) ;;
+    TERMINAL|EDITOR|BROWSER|FILE_MANAGER|AGENT|VIDEO_PLAYER|IMAGE_VIEWER|PDF_VIEWER) ;;
     FILES|FILEMANAGER) KEY_RAW="FILE_MANAGER" ;;
+    AI)                KEY_RAW="AGENT" ;;
     VIDEO|VIDEOS)      KEY_RAW="VIDEO_PLAYER" ;;
     IMAGE|IMAGES|IMG)  KEY_RAW="IMAGE_VIEWER" ;;
     PDF|PDFS)          KEY_RAW="PDF_VIEWER" ;;
     *)
-        echo "Error: unknown default key '$1'. Valid keys: terminal, editor, browser, file_manager, video, image, pdf" >&2
+        echo "Error: unknown default key '$1'. Valid keys: terminal, editor, browser, file_manager, agent, video, image, pdf" >&2
         exit 1
         ;;
 esac

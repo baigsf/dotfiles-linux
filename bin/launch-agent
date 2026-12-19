@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DEFAULTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/defaults/defaults.conf"
+# shellcheck disable=SC1090
+[ -f "$DEFAULTS_FILE" ] && source "$DEFAULTS_FILE"
+
+TERM_BIN="${TERMINAL:-ghostty}"
+AGENT_BIN="${AGENT:-t3-code}"
+
+launch_t3_code() {
+    if command -v t3-code >/dev/null 2>&1; then
+        exec t3-code "$@"
+    elif command -v t3code >/dev/null 2>&1; then
+        exec t3code "$@"
+    fi
+
+    # Gear Lever or manual AppImage in ~/AppImages
+    if [ -d "$HOME/AppImages" ]; then
+        local appimage
+        appimage="$(find "$HOME/AppImages" -maxdepth 2 -type f -iname '*t3*code*.appimage' -executable 2>/dev/null | head -n 1 || true)"
+        if [ -n "$appimage" ]; then
+            DESKTOPINTEGRATION=1 exec "$appimage" "$@"
+        fi
+    fi
+
+    # Fallback to installed .desktop entry
+    if command -v gtk-launch >/dev/null 2>&1; then
+        for entry in t3_code_beta com.t3tools.T3Code t3-code; do
+            if [ -f "$HOME/.local/share/applications/${entry}.desktop" ] || [ -f "/usr/share/applications/${entry}.desktop" ]; then
+                exec gtk-launch "$entry" "$@"
+            fi
+        done
+    fi
+
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -a "Agent" "T3 Code not found" "Install T3 Code or pick another default agent (Super+Ctrl+D)" >/dev/null 2>&1 || true
+    fi
+    exit 1
+}
+
+case "$(basename "$AGENT_BIN")" in
+    t3-code|t3code|t3_code)
+        launch_t3_code "$@"
+        ;;
+    claude|codex|opencode|aider|gemini|amp|goose|copilot)
+        exec "$TERM_BIN" -e "$AGENT_BIN" "$@"
+        ;;
+    *)
+        exec "$AGENT_BIN" "$@"
+        ;;
+esac

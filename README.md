@@ -65,6 +65,7 @@ cd ~/dotfiles-linux && ./update.sh
 | `Super + Shift + E` | Default Editor (`nvim`) |
 | `Super + Shift + B` | Default Browser (`zen-browser`) |
 | `Super + Shift + F` | Default File Manager (`thunar`) |
+| `Super + Shift + A` | Default Coding Agent (`t3-code`) |
 | `Super + W` / `Super + Q` | Close focused window |
 | `Super + F` | Toggle fullscreen |
 | `Super + T` | Toggle floating |
@@ -112,4 +113,5 @@ defaults-set terminal ghostty
 defaults-set editor nvim
 defaults-set browser zen-browser
 defaults-set file_manager thunar
+defaults-set agent t3-code
 ```

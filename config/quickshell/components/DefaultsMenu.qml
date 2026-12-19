@@ -27,6 +27,7 @@ PanelWindow {
     property string currentEditor: "nvim"
     property string currentBrowser: "zen-browser"
     property string currentFileManager: "thunar"
+    property string currentAgent: "t3-code"
     property string currentVideo: "celluloid"
     property string currentImage: "imv"
     property string currentPdf: "zen-browser"
@@ -46,6 +47,7 @@ PanelWindow {
         { key: "editor",       label: "Text Editor",              presets: ["nvim", "vim", "hx", "nano", "code", "zed"] },
         { key: "browser",      label: "Browser",                  presets: ["zen-browser", "helium", "firefox", "chromium", "brave-browser"] },
         { key: "file_manager", label: "File Manager",             presets: ["thunar", "yazi", "ranger", "lf", "nautilus"] },
+        { key: "agent",        label: "Coding Agent",             presets: ["t3-code", "claude", "codex", "opencode", "aider"] },
         { key: "video",        label: "Video (mp4, mkv, webm…)",  presets: ["celluloid", "mpv", "vlc"] },
         { key: "image",        label: "Images (png, jpg, webp…)", presets: ["imv", "loupe", "zen-browser", "helium"] },
         { key: "pdf",          label: "PDF Documents",            presets: ["zen-browser", "helium", "firefox", "zathura", "evince", "okular"] }
@@ -56,6 +58,7 @@ PanelWindow {
         if (key === "editor") return currentEditor
         if (key === "browser") return currentBrowser
         if (key === "file_manager") return currentFileManager
+        if (key === "agent") return currentAgent
         if (key === "video") return currentVideo
         if (key === "image") return currentImage
         if (key === "pdf") return currentPdf
@@ -79,6 +82,7 @@ PanelWindow {
             else if (k === "EDITOR") currentEditor = v
             else if (k === "BROWSER") currentBrowser = v
             else if (k === "FILE_MANAGER") currentFileManager = v
+            else if (k === "AGENT") currentAgent = v
             else if (k === "VIDEO_PLAYER") currentVideo = v
             else if (k === "IMAGE_VIEWER") currentImage = v
             else if (k === "PDF_VIEWER") currentPdf = v

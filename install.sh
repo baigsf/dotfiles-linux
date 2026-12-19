@@ -399,7 +399,7 @@ install_dotfiles() {
         ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
     fi
 
-    for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files save-displays wallpaper-set screenshot; do
+    for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files launch-agent save-displays wallpaper-set screenshot; do
         rm -f "$LOCAL_BIN/$helper"
         install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
         echo "  installed $LOCAL_BIN/$helper"

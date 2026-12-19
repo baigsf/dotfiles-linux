@@ -39,6 +39,7 @@ PanelWindow {
         { key: "Super + Shift + E",   desc: "Default Text Editor" },
         { key: "Super + Shift + B",   desc: "Default Browser" },
         { key: "Super + Shift + F",   desc: "Default File Manager" },
+        { key: "Super + Shift + A",   desc: "Default Coding Agent" },
         { key: "Super + W / Q",       desc: "Close Active Window" },
         { key: "Super + F",           desc: "Toggle Fullscreen" },
         { key: "Super + T",           desc: "Toggle Floating" },

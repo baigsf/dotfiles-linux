@@ -47,6 +47,7 @@ bindsym $mod+Return exec $term
 bindsym $mod+Shift+e exec ~/.local/bin/launch-editor
 bindsym $mod+Shift+b exec ~/.local/bin/launch-browser
 bindsym $mod+Shift+f exec ~/.local/bin/launch-files
+bindsym $mod+Shift+a exec ~/.local/bin/launch-agent
 
 # Close window (Omarchy uses Super+W; Super+Q also bound for convenience)
 bindsym $mod+w kill
@@ -125,7 +126,7 @@ bindsym $mod+Ctrl+t exec qs ipc call menu toggleTheme
 # Wallpaper Picker (scans ~/Downloads and ~/Pictures)
 bindsym $mod+Ctrl+w exec qs ipc call menu toggleWallpaper
 
-# Default Apps Menu (Terminal, Editor, Browser, File Manager)
+# Default Apps Menu (Terminal, Editor, Browser, File Manager, Agent)
 bindsym $mod+Ctrl+d exec qs ipc call menu toggleDefaults
 
 # System / Power Menu
