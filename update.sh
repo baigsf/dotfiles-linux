@@ -39,9 +39,10 @@ for helper in theme-set defaults-set launch-terminal launch-editor launch-browse
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
-# Refresh session GTK dark-mode env so GTK4 apps (e.g. pavucontrol) use dark variant immediately
-if command -v dbus-update-activation-environment >/dev/null 2>&1; then
-    dbus-update-activation-environment --systemd GTK_THEME=adw-gtk3-dark:dark ADW_DEBUG_COLOR_SCHEME=prefer-dark >/dev/null 2>&1 || true
+# Enable fzf zsh keybindings & completion (Ctrl+R history, Ctrl+T files, Alt+C cd)
+touch "$HOME/.zshrc"
+if ! grep -q 'fzf --zsh' "$HOME/.zshrc"; then
+    printf 'command -v fzf >/dev/null 2>&1 && eval "$(fzf --zsh)"\n' >> "$HOME/.zshrc"
 fi
 
 # Install & enable QuickShell systemd user service (auto-restarts on crash/sleep/wake)

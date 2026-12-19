@@ -440,6 +440,9 @@ install_dotfiles() {
     if ! grep -q 'zoxide init zsh' "$HOME/.zshrc"; then
         printf 'command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh --cmd cd)"\n' >> "$HOME/.zshrc"
     fi
+    if ! grep -q 'fzf --zsh' "$HOME/.zshrc"; then
+        printf 'command -v fzf >/dev/null 2>&1 && eval "$(fzf --zsh)"\n' >> "$HOME/.zshrc"
+    fi
 
     if command -v gsettings >/dev/null 2>&1; then
         gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
