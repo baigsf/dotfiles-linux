@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Wayland screenshot helper (grim + slurp + wl-copy)
-# Saves to ~/Pictures/Screenshots AND copies PNG to Wayland clipboard.
-# Usage: screenshot [region|full] [--delay]
+# Wayland screenshot helper (grim + slurp + multi-MIME clipboard)
+# Saves to ~/Pictures/Screenshots AND copies both raw PNG (for browsers/apps)
+# and file URI targets (for Thunar / file managers) to the Wayland clipboard.
+# Usage: screenshot [region|full|all] [--delay]
 
 MODE="${1:-region}"
 DELAY="${2:-}"
@@ -17,8 +18,290 @@ SHOT_DIR="$HOME/Pictures/Screenshots"
 mkdir -p "$SHOT_DIR"
 FILE="$SHOT_DIR/$(date +%Y-%m-%d_%H-%M-%S).png"
 
+focused_output() {
+    if [ -z "${SWAYSOCK:-}" ]; then
+        SWAYSOCK="$(find "/run/user/$(id -u)" -maxdepth 1 -name 'sway-ipc.*.sock' 2>/dev/null | head -n 1 || true)"
+        export SWAYSOCK
+    fi
+    if [ -n "${SWAYSOCK:-}" ] && command -v swaymsg >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
+        swaymsg -t get_outputs 2>/dev/null | python3 -c '
+import json, sys
+outs = json.load(sys.stdin)
+print(next((o["name"] for o in outs if o.get("focused") and o.get("name")), ""))
+' 2>/dev/null || true
+    fi
+}
+
+copy_screenshot() {
+    local file="$1"
+    if command -v python3 >/dev/null 2>&1; then
+        if python3 - "$file" <<'PY'
+import array
+import collections
+import os
+import signal
+import socket
+import struct
+import sys
+import threading
+from pathlib import Path
+
+file_path = Path(sys.argv[1]).resolve()
+uri = file_path.as_uri()
+payloads = {
+    "image/png": file_path.read_bytes(),
+    "x-special/gnome-copied-files": f"copy\n{uri}".encode("utf-8"),
+    "text/uri-list": f"{uri}\r\n".encode("utf-8"),
+}
+
+runtime_dir = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+wayland_display = os.environ.get("WAYLAND_DISPLAY", "")
+if not wayland_display:
+    candidates = sorted(
+        p for p in Path(runtime_dir).glob("wayland-*")
+        if not p.name.endswith(".lock")
+    )
+    if not candidates:
+        sys.exit(1)
+    sock_path = str(candidates[0])
+elif wayland_display.startswith("/"):
+    sock_path = wayland_display
+else:
+    sock_path = os.path.join(runtime_dir, wayland_display)
+
+
+def wl_str(text: str) -> bytes:
+    raw = text.encode("utf-8") + b"\x00"
+    pad = (-len(raw)) & 3
+    return struct.pack("=I", len(raw)) + raw + (b"\x00" * pad)
+
+
+def wl_msg(obj_id: int, opcode: int, payload: bytes = b"") -> bytes:
+    size = 8 + len(payload)
+    return struct.pack("=II", obj_id, (size << 16) | opcode) + payload
+
+
+def parse_str(payload: bytes, offset: int = 0):
+    (length,) = struct.unpack_from("=I", payload, offset)
+    offset += 4
+    text = payload[offset : offset + length].rstrip(b"\x00").decode("utf-8", errors="replace")
+    return text, offset + ((length + 3) & ~3)
+
+
+sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+sock.connect(sock_path)
+
+buf = bytearray()
+fds = collections.deque()
+cmsg_flags = getattr(socket, "MSG_CMSG_CLOEXEC", 0)
+fd_itemsize = array.array("i").itemsize
+cmsg_space = socket.CMSG_SPACE(64 * fd_itemsize)
+
+
+def recv_more() -> bool:
+    data, ancdata, _, _ = sock.recvmsg(65536, cmsg_space, cmsg_flags)
+    if not data:
+        return False
+    buf.extend(data)
+    for level, ctype, cdata in ancdata:
+        if level == socket.SOL_SOCKET and ctype == socket.SCM_RIGHTS:
+            arr = array.array("i")
+            arr.frombytes(cdata[: len(cdata) - (len(cdata) % fd_itemsize)])
+            fds.extend(arr)
+    return True
+
+
+def next_event():
+    while len(buf) < 8:
+        if not recv_more():
+            return None
+    obj_id, size_op = struct.unpack_from("=II", buf, 0)
+    size = size_op >> 16
+    opcode = size_op & 0xFFFF
+    while len(buf) < size:
+        if not recv_more():
+            return None
+    payload = bytes(buf[8:size])
+    del buf[:size]
+    return obj_id, opcode, payload
+
+
+# 1. Discover globals (wl_seat + data_control_manager)
+sock.sendall(
+    wl_msg(1, 1, struct.pack("=I", 2)) +  # wl_display.get_registry(2)
+    wl_msg(1, 0, struct.pack("=I", 3))    # wl_display.sync(3)
+)
+
+globals_map = {}
+while True:
+    ev = next_event()
+    if ev is None:
+        sys.exit(1)
+    obj_id, opcode, payload = ev
+    if obj_id == 1 and opcode == 0:
+        sys.exit(1)
+    elif obj_id == 2 and opcode == 0:
+        (name,) = struct.unpack_from("=I", payload, 0)
+        iface, off = parse_str(payload, 4)
+        (ver,) = struct.unpack_from("=I", payload, off)
+        if iface not in globals_map:
+            globals_map[iface] = (name, ver)
+    elif obj_id == 3 and opcode == 0:
+        break
+
+seat = globals_map.get("wl_seat")
+mgr_iface = next(
+    (c for c in ("ext_data_control_manager_v1", "zwlr_data_control_manager_v1") if c in globals_map),
+    None,
+)
+if not seat or not mgr_iface:
+    sys.exit(1)
+
+seat_name, _ = seat
+mgr_name, _ = globals_map[mgr_iface]
+
+# 2. Bind seat & manager, create source, offer MIME types, and set selection
+out = bytearray()
+out += wl_msg(2, 0, struct.pack("=I", seat_name) + wl_str("wl_seat") + struct.pack("=II", 1, 4))
+out += wl_msg(2, 0, struct.pack("=I", mgr_name) + wl_str(mgr_iface) + struct.pack("=II", 1, 5))
+out += wl_msg(5, 0, struct.pack("=I", 6))           # create_data_source(6)
+out += wl_msg(5, 1, struct.pack("=II", 7, 4))       # get_data_device(7, seat=4)
+for mime in payloads:
+    out += wl_msg(6, 0, wl_str(mime))               # source.offer(mime)
+out += wl_msg(7, 0, struct.pack("=I", 6))           # device.set_selection(6)
+out += wl_msg(1, 0, struct.pack("=I", 8))           # wl_display.sync(8)
+sock.sendall(out)
+
+early_sends = []
+cancelled = False
+while True:
+    ev = next_event()
+    if ev is None:
+        sys.exit(1)
+    obj_id, opcode, payload = ev
+    if obj_id == 1 and opcode == 0:
+        sys.exit(1)
+    elif obj_id == 7 and opcode in (1, 3):
+        (offer_id,) = struct.unpack_from("=I", payload, 0)
+        if offer_id:
+            sock.sendall(wl_msg(offer_id, 1))
+    elif obj_id == 7 and opcode == 2:
+        cancelled = True
+    elif obj_id == 6 and opcode == 0:
+        mime, _ = parse_str(payload, 0)
+        fd = fds.popleft() if fds else -1
+        if fd >= 0:
+            early_sends.append((mime, fd))
+    elif obj_id == 6 and opcode == 1:
+        cancelled = True
+    elif obj_id == 8 and opcode == 0:
+        break
+
+if cancelled:
+    for _, fd in early_sends:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+    sys.exit(0)
+
+# 3. Daemonize so screenshot exits immediately while clipboard stays served until replaced
+pid = os.fork()
+if pid > 0:
+    os._exit(0)
+
+os.setsid()
+signal.signal(signal.SIGPIPE, signal.SIG_IGN)
+devnull = os.open(os.devnull, os.O_RDWR)
+os.dup2(devnull, 0)
+os.dup2(devnull, 1)
+os.dup2(devnull, 2)
+if devnull > 2:
+    os.close(devnull)
+
+threads = []
+
+
+def write_fd(data: bytes, fd: int) -> None:
+    try:
+        view = memoryview(data)
+        total = 0
+        while total < len(view):
+            written = os.write(fd, view[total:])
+            if written <= 0:
+                break
+            total += written
+    except OSError:
+        pass
+    finally:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+
+
+def handle_send(mime: str, fd: int) -> None:
+    data = payloads.get(mime)
+    if data is None:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        return
+    threads[:] = [t for t in threads if t.is_alive()]
+    t = threading.Thread(target=write_fd, args=(data, fd), daemon=True)
+    t.start()
+    threads.append(t)
+
+
+for mime, fd in early_sends:
+    handle_send(mime, fd)
+
+while True:
+    ev = next_event()
+    if ev is None:
+        break
+    obj_id, opcode, payload = ev
+    if obj_id == 6 and opcode == 0:
+        mime, _ = parse_str(payload, 0)
+        fd = fds.popleft() if fds else -1
+        if fd >= 0:
+            handle_send(mime, fd)
+    elif obj_id == 6 and opcode == 1:
+        break
+    elif obj_id == 7 and opcode in (1, 3):
+        (offer_id,) = struct.unpack_from("=I", payload, 0)
+        if offer_id:
+            try:
+                sock.sendall(wl_msg(offer_id, 1))
+            except OSError:
+                break
+    elif obj_id == 7 and opcode == 2:
+        break
+
+for t in threads:
+    t.join(timeout=1.0)
+PY
+        then
+            return 0
+        fi
+    fi
+
+    if command -v wl-copy >/dev/null 2>&1; then
+        wl-copy --type image/png < "$file" >/dev/null 2>&1 &
+    fi
+}
+
 case "$MODE" in
     full)
+        OUT="$(focused_output)"
+        if [ -n "$OUT" ]; then
+            grim -o "$OUT" "$FILE"
+        else
+            grim "$FILE"
+        fi
+        ;;
+    all)
         grim "$FILE"
         ;;
     region|*)
@@ -31,9 +314,7 @@ case "$MODE" in
 esac
 
 if [ -f "$FILE" ]; then
-    if command -v wl-copy >/dev/null 2>&1; then
-        wl-copy --type image/png < "$FILE" >/dev/null 2>&1 &
-    fi
+    copy_screenshot "$FILE"
     if command -v notify-send >/dev/null 2>&1; then
         notify-send -a "Screenshot" "Screenshot saved & copied" "$(basename "$FILE")" >/dev/null 2>&1 || true
     fi

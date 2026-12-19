@@ -77,7 +77,7 @@ cd ~/dotfiles-linux && ./update.sh
 | `Super + V` | Toggle split orientation (horizontal / vertical) |
 | `Super + S` | Cycle split / tabbed / stacking layout |
 | `Super + Shift + S` / `Print` | Screenshot region (saves to `~/Pictures/Screenshots` & copies to clipboard) |
-| `Super + Ctrl + S` / `Shift + Print` | Fullscreen screenshot |
+| `Super + Ctrl + S` / `Shift + Print` | Fullscreen screenshot (focused monitor) |
 | `Super + Shift + R` | Reload Sway config |
 | `Super + L` | Lock screen (`swaylock`) |
 | `Super + Shift + L` | Logout / Exit Sway |
