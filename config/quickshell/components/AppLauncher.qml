@@ -271,7 +271,7 @@ PanelWindow {
                 }
                 Item { Layout.fillWidth: true }
                 Text {
-                    text: "Super+Alt+Space: Omarchy Menu"
+                    text: "Super+Alt+Space: Main Menu"
                     color: Theme.fgMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 10

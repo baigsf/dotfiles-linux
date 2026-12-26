@@ -24,7 +24,7 @@ PanelWindow {
 
     readonly property var bindings: [
         { key: "Super + Space",       desc: "App Launcher" },
-        { key: "Super + Alt + Space", desc: "Omarchy Menu" },
+        { key: "Super + Alt + Space", desc: "Main Menu" },
         { key: "Super + Ctrl + T",    desc: "Theme Switcher" },
         { key: "Super + Ctrl + W",    desc: "Wallpaper Picker" },
         { key: "Super + Ctrl + D",    desc: "Default Apps Menu" },
