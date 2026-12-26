@@ -61,7 +61,7 @@ PanelWindow {
 
     Rectangle {
         width: 340
-        height: 290
+        height: powerContent.implicitHeight + 32
         anchors.centerIn: parent
         radius: Theme.radius
         color: Theme.bg
@@ -81,6 +81,7 @@ PanelWindow {
         }
 
         ColumnLayout {
+            id: powerContent
             anchors.fill: parent
             anchors.margins: 16
             spacing: 10
