@@ -269,13 +269,6 @@ PanelWindow {
                     font.family: Theme.fontFamily
                     font.pixelSize: 10
                 }
-                Item { Layout.fillWidth: true }
-                Text {
-                    text: "Super+Alt+Space: Main Menu"
-                    color: Theme.fgMuted
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 10
-                }
             }
         }
     }

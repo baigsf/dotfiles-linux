@@ -126,25 +126,7 @@ PanelWindow {
             anchors.margins: 16
             spacing: 12
 
-            // Title & Search
-            RowLayout {
-                Layout.fillWidth: true
-                Text {
-                    text: "◈  MENU"
-                    color: Theme.fg
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 13
-                    font.bold: true
-                }
-                Item { Layout.fillWidth: true }
-                Text {
-                    text: Theme.name
-                    color: Theme.fgMuted
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 11
-                }
-            }
-
+            // Search
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 38
