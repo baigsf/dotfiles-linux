@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.I3
 import Quickshell.Io
 import Quickshell.Bluetooth
+import Quickshell.Services.SystemTray
 import ".."
 
 PanelWindow {
@@ -30,6 +31,22 @@ PanelWindow {
     property string batteryText: ""
     property bool hasBattery: false
     property real wsWheelAccum: 0
+    property bool trayExpanded: false
+    readonly property int trayCount: SystemTray.items.values.length
+
+    function trayIconSource(icon) {
+        if (!icon || icon.length === 0) return ""
+        if (icon.indexOf("://") !== -1) return icon
+        if (icon.startsWith("/")) return "file://" + icon
+        return Quickshell.iconPath(icon, true)
+    }
+
+    function trayFallbackLabel(item) {
+        const raw = (item && (item.title || item.tooltipTitle || item.id))
+            ? (item.title || item.tooltipTitle || item.id)
+            : "?"
+        return raw.trim().length > 0 ? raw.trim().charAt(0).toUpperCase() : "?"
+    }
 
     // Omarchy-style workspaces: persistent 1..5 plus any open higher/named workspaces
     readonly property var workspaceItems: {
@@ -284,10 +301,181 @@ PanelWindow {
         // Spacer
         Item { Layout.fillWidth: true }
 
-        // Right: Tailscale, Wi-Fi, Bluetooth, Volume, Battery, Notifications, Power (icon-only)
+        // Right: System Tray (collapsible), Tailscale, Wi-Fi, Bluetooth, Volume, Battery, Notifications, Power (icon-only)
         RowLayout {
             Layout.alignment: Qt.AlignVCenter
             spacing: 6
+
+            // Collapsible System Tray (inline drawer + side arrow)
+            RowLayout {
+                Layout.alignment: Qt.AlignVCenter
+                spacing: 4
+
+                Item {
+                    id: trayDrawer
+                    clip: true
+                    implicitHeight: 24
+                    implicitWidth: bar.trayExpanded ? trayPill.implicitWidth : 0
+                    opacity: bar.trayExpanded ? 1.0 : 0.0
+                    visible: implicitWidth > 0
+
+                    Behavior on implicitWidth {
+                        NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
+                    }
+
+                    Behavior on opacity {
+                        NumberAnimation { duration: 130; easing.type: Easing.OutCubic }
+                    }
+
+                    Rectangle {
+                        id: trayPill
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        implicitHeight: 24
+                        implicitWidth: trayRow.implicitWidth + 8
+                        radius: Theme.radiusSmall
+                        color: Theme.bgAlt
+                        border.width: 1
+                        border.color: Theme.border
+
+                        Row {
+                            id: trayRow
+                            anchors.centerIn: parent
+                            spacing: 4
+
+                            Text {
+                                visible: bar.trayCount === 0
+                                text: "No tray apps"
+                                color: Theme.fgMuted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 10
+                                leftPadding: 4
+                                rightPadding: 4
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            Repeater {
+                                model: SystemTray.items
+
+                                delegate: Rectangle {
+                                    id: trayItem
+                                    required property var modelData
+                                    implicitWidth: 22
+                                    implicitHeight: 20
+                                    radius: 4
+                                    color: trayItemMouse.containsMouse ? Theme.surface : "transparent"
+
+                                    Image {
+                                        id: trayIcon
+                                        anchors.centerIn: parent
+                                        width: 15
+                                        height: 15
+                                        source: bar.trayIconSource(trayItem.modelData.icon)
+                                        sourceSize.width: 32
+                                        sourceSize.height: 32
+                                        fillMode: Image.PreserveAspectFit
+                                        smooth: true
+                                        mipmap: true
+                                        asynchronous: true
+                                        visible: status === Image.Ready
+                                    }
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        visible: trayIcon.status !== Image.Ready
+                                        text: bar.trayFallbackLabel(trayItem.modelData)
+                                        color: Theme.fg
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 10
+                                        font.bold: true
+                                    }
+
+                                    Rectangle {
+                                        visible: trayItem.modelData.status === Status.NeedsAttention
+                                        width: 4
+                                        height: 4
+                                        radius: 2
+                                        color: Theme.accent
+                                        anchors {
+                                            top: parent.top
+                                            right: parent.right
+                                            topMargin: 2
+                                            rightMargin: 2
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: trayItemMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: mouse => {
+                                            if (mouse.button === Qt.RightButton) {
+                                                if (trayItem.modelData.hasMenu) {
+                                                    const pos = trayItem.mapToItem(null, 0, trayItem.height + 6)
+                                                    trayItem.modelData.display(bar, Math.round(pos.x), Math.round(pos.y))
+                                                }
+                                            } else if (mouse.button === Qt.MiddleButton) {
+                                                trayItem.modelData.secondaryActivate()
+                                            } else {
+                                                if (trayItem.modelData.onlyMenu && trayItem.modelData.hasMenu) {
+                                                    const pos = trayItem.mapToItem(null, 0, trayItem.height + 6)
+                                                    trayItem.modelData.display(bar, Math.round(pos.x), Math.round(pos.y))
+                                                } else {
+                                                    trayItem.modelData.activate()
+                                                }
+                                            }
+                                        }
+                                        onWheel: wheel => trayItem.modelData.scroll(wheel.angleDelta.y, false)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Side arrow toggle button
+                Rectangle {
+                    implicitWidth: 24
+                    implicitHeight: 24
+                    radius: Theme.radiusSmall
+                    color: bar.trayExpanded ? Theme.surface : (trayToggleMouse.containsMouse ? Theme.surface : "transparent")
+                    border.width: bar.trayExpanded || trayToggleMouse.containsMouse ? 1 : 0
+                    border.color: bar.trayExpanded ? Theme.accent : Theme.border
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: bar.trayExpanded ? "\uf054" : "\uf053"
+                        color: bar.trayExpanded ? Theme.accent : (bar.trayCount > 0 ? Theme.fg : Theme.fgMuted)
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 10
+                    }
+
+                    // Subtle dot when tray apps are running while collapsed
+                    Rectangle {
+                        visible: !bar.trayExpanded && bar.trayCount > 0
+                        width: 4
+                        height: 4
+                        radius: 2
+                        color: Theme.accent
+                        anchors {
+                            top: parent.top
+                            right: parent.right
+                            topMargin: 4
+                            rightMargin: 4
+                        }
+                    }
+
+                    MouseArea {
+                        id: trayToggleMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: bar.trayExpanded = !bar.trayExpanded
+                    }
+                }
+            }
 
             // Tailscale Widget Icon (Omarchy 3x3 dot logo)
             Rectangle {

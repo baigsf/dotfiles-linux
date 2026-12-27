@@ -49,9 +49,10 @@ bindsym $mod+Shift+b exec ~/.local/bin/launch-browser
 bindsym $mod+Shift+f exec ~/.local/bin/launch-files
 bindsym $mod+Shift+a exec ~/.local/bin/launch-agent
 
-# Close window (Omarchy uses Super+W; Super+Q also bound for convenience)
+# Close / Quit / Force-kill window (Super+W = close / minimize to tray, Super+Q = quit app, Super+Shift+Q = force kill)
 bindsym $mod+w kill
-bindsym $mod+q kill
+bindsym $mod+q exec ~/.local/bin/kill-focused term
+bindsym $mod+Shift+q exec ~/.local/bin/kill-focused kill
 
 # Fullscreen & Floating
 bindsym $mod+f fullscreen toggle

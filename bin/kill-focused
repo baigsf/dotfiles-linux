@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Quit or force-kill the currently focused Sway window's process.
+# Usage: kill-focused [term|kill]
+
+mode="${1:-term}"
+
+case "$mode" in
+    term) sig="TERM" ;;
+    kill) sig="KILL" ;;
+    *)
+        echo "Usage: kill-focused [term|kill]" >&2
+        exit 1
+        ;;
+esac
+
+if ! command -v swaymsg >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1; then
+    exit 0
+fi
+
+pid="$(swaymsg -t get_tree | python3 -c '
+import json, sys
+
+def find_focused_pid(node):
+    if node.get("focused") and node.get("pid"):
+        return node["pid"]
+    for child in node.get("nodes", []) + node.get("floating_nodes", []):
+        res = find_focused_pid(child)
+        if res:
+            return res
+    return None
+
+tree = json.load(sys.stdin)
+pid = find_focused_pid(tree)
+if pid:
+    print(pid)
+')"
+
+if [ -n "$pid" ] && [ "$pid" -gt 1 ] 2>/dev/null; then
+    kill -s "$sig" "$pid" 2>/dev/null || true
+elif [ "$mode" = "term" ]; then
+    swaymsg kill >/dev/null 2>&1 || true
+fi
