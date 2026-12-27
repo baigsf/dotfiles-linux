@@ -13,5 +13,5 @@
 - **Defaults**:
   - Shell: `zsh` (`~/.zshrc`) with Starship + Zoxide (`--cmd cd`)
   - Theme: `gruvpink` by default (`theme-set` syncs QuickShell, Sway, Alacritty, and the QuickShell `greetd` greeter)
-  - Apps: `alacritty`, `nvim`, `helium`, `thunar`, `imv`, `celluloid`, `wdisplays`
+  - Apps: `alacritty`, `nvim`, `brave-origin`, `thunar`, `imv`, `celluloid`, `wdisplays`
   - Firewall: keep Fedora's default `firewalld`

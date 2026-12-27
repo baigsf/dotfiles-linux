@@ -45,12 +45,12 @@ PanelWindow {
     readonly property var categories: [
         { key: "terminal",     label: "Terminal",                 presets: ["alacritty", "kitty", "wezterm", "foot"] },
         { key: "editor",       label: "Text Editor",              presets: ["nvim", "vim", "hx", "nano", "code", "zed"] },
-        { key: "browser",      label: "Browser",                  presets: ["zen-browser", "helium", "firefox", "chromium", "brave-browser"] },
+        { key: "browser",      label: "Browser",                  presets: ["zen-browser", "brave-origin", "firefox", "chromium", "brave-browser"] },
         { key: "file_manager", label: "File Manager",             presets: ["thunar", "yazi", "ranger", "lf", "nautilus"] },
         { key: "agent",        label: "Coding Agent",             presets: ["t3-code", "claude", "codex", "opencode", "aider"] },
         { key: "video",        label: "Video (mp4, mkv, webm…)",  presets: ["celluloid", "mpv", "vlc"] },
-        { key: "image",        label: "Images (png, jpg, webp…)", presets: ["imv", "loupe", "zen-browser", "helium"] },
-        { key: "pdf",          label: "PDF Documents",            presets: ["zen-browser", "helium", "firefox", "zathura", "evince", "okular"] }
+        { key: "image",        label: "Images (png, jpg, webp…)", presets: ["imv", "loupe", "zen-browser", "brave-origin"] },
+        { key: "pdf",          label: "PDF Documents",            presets: ["zen-browser", "brave-origin", "firefox", "zathura", "evince", "okular"] }
     ]
 
     function valueFor(key) {

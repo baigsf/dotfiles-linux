@@ -9,11 +9,11 @@ import = [
 [window]
 decorations = "None"
 opacity = 0.99
-padding = { x = 12, y = 12 }
+padding = { x = 16, y = 16 }
 dynamic_padding = false
 
 [font]
-size = 11.0
+size = 12.0
 normal = { family = "JetBrainsMono Nerd Font Mono", style = "Regular" }
 bold = { family = "JetBrainsMono Nerd Font Mono", style = "Bold" }
 italic = { family = "JetBrainsMono Nerd Font Mono", style = "Italic" }

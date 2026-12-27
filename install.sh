@@ -54,15 +54,15 @@ install_packages() {
         exit 1
     fi
 
-    log "Enabling COPR (Helium) and RPM Fusion (for mpv)"
+    log "Enabling RPM Fusion (for mpv)"
     sudo dnf install -y dnf-plugins-core || true
-    sudo dnf copr enable -y imput/helium
     sudo dnf install -y \
         "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
         "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm" || true
 
-    log "Adding official Tailscale Fedora DNF repo"
+    log "Adding official Tailscale & Brave Fedora DNF repos"
     curl -fsSL https://pkgs.tailscale.com/stable/fedora/tailscale.repo | sudo tee /etc/yum.repos.d/tailscale.repo >/dev/null || true
+    curl -fsSL https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo | sudo tee /etc/yum.repos.d/brave-browser.repo >/dev/null || true
 
     log "Installing Sway, QuickShell, Wayland utilities, PipeWire, NetworkManager & Bluetooth"
     local pkgs=(
@@ -104,7 +104,7 @@ install_packages() {
         make
         nodejs
         npm
-        helium-bin
+        brave-origin
         Thunar
         xdg-user-dirs
         gvfs

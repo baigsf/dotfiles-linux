@@ -52,18 +52,18 @@ else
     ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
 fi
 
-# One-off migration: switch from Ghostty (COPR) to official Fedora DNF Alacritty
+# One-off migration: uninstall Helium (COPR) and install Brave Origin (official Brave DNF repo)
 if command -v dnf >/dev/null 2>&1; then
-    echo "==> Migrating terminal: installing Alacritty and removing Ghostty"
-    if ! rpm -q alacritty >/dev/null 2>&1; then
-        sudo dnf install -y alacritty
+    echo "==> Migrating browser: removing Helium and installing Brave Origin"
+    if rpm -q helium-bin >/dev/null 2>&1; then
+        sudo dnf remove -y helium-bin
     fi
-    if rpm -q ghostty >/dev/null 2>&1; then
-        sudo dnf remove -y ghostty
+    sudo dnf copr remove -y imput/helium >/dev/null 2>&1 || true
+    curl -fsSL https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo | sudo tee /etc/yum.repos.d/brave-browser.repo >/dev/null
+    if ! rpm -q brave-origin >/dev/null 2>&1; then
+        sudo dnf install -y brave-origin
     fi
-    sudo dnf copr remove -y scottames/ghostty >/dev/null 2>&1 || true
 fi
-rm -rf "$CONFIG_DIR/ghostty"
 
 # Sync active theme to Alacritty & trigger live reload
 CURRENT_THEME="$("$LOCAL_BIN/theme-set" --current 2>/dev/null || echo gruvpink)"

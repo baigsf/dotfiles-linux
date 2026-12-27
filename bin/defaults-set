@@ -58,7 +58,7 @@ resolve_desktop() {
         imv)       candidates=("imv.desktop") ;;
         loupe)     candidates=("org.gnome.Loupe.desktop" "loupe.desktop") ;;
         zen-browser|zen|app.zen_browser.zen|app.zen-browser.zen) candidates=("app.zen_browser.zen.desktop" "zen-browser.desktop") ;;
-        helium|helium-browser) candidates=("helium.desktop" "helium-browser.desktop") ;;
+        brave-origin) candidates=("brave-origin.desktop") ;;
         firefox)   candidates=("firefox.desktop" "org.mozilla.firefox.desktop") ;;
         chromium)  candidates=("chromium-browser.desktop" "chromium.desktop") ;;
         nautilus)  candidates=("org.gnome.Nautilus.desktop" "nautilus.desktop") ;;
@@ -134,12 +134,12 @@ Keys: terminal, editor, browser, file_manager, agent, video, image, pdf
 Examples:
   defaults-set terminal alacritty
   defaults-set editor nvim
-  defaults-set browser helium
+  defaults-set browser brave-origin
   defaults-set file_manager thunar
   defaults-set agent t3-code
   defaults-set video mpv          # applies to mp4, mkv, webm, avi, mov, etc.
   defaults-set image imv          # applies to png, jpg, webp, gif, svg, avif, etc.
-  defaults-set pdf helium         # applies to pdf
+  defaults-set pdf brave-origin   # applies to pdf
   defaults-set --apply            # sync all file-type families to xdg-mime
 EOF
 }
