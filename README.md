@@ -5,6 +5,7 @@
 I got tired of dealing with Arch and bleeding-edge breakage, so this is my clean, minimal **Sway (Wayland) + QuickShell** setup built on top of **Fedora Server** for a fast, rock-solid, stable daily driver.
 
 ### Highlights
+- **Only 3 Major Dependencies**: built strictly on **Sway**, **QuickShell**, and **Wayland** — no desktop environment bloat or extra bar/launcher/notification daemons.
 - **Pure Sway (Wayland)**: vanilla Sway from official Fedora repos, 5px gaps, borderless windows, all-black `swaylock`, and `wdisplays` for monitor layout (`save-displays` persists exact positions & refresh rates across reloads and reboots).
 - **All-QuickShell UI**: Login greeter (`greetd` + `Quickshell.Services.Greetd`), centered 12-hour clock with clickable calendar, icon-only status bar, App Launcher, Main Menu, Live Theme Switcher, Wallpaper Picker, Defaults Menu, Wi-Fi Menu (`nmcli`), Bluetooth Menu (`Quickshell.Bluetooth`), Audio Menu (output/input volume + device switching), Notification Center + DND, Power Menu, and Keybindings Cheatsheet.
 - **Live Theme Switching**: boots into **GruvPink** (charcoal grey, pink, cream yellow) by default, with instant hot-switching to **Monochrome**, **Tokyo Night**, **Gruvbox**, **Catppuccin Mocha**, **Nord**, **Rosé Pine**, and **Kanagawa** across QuickShell, Sway, Alacritty, and the login greeter.
