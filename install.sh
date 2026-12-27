@@ -75,7 +75,6 @@ install_packages() {
         xdg-desktop-portal
         xdg-desktop-portal-wlr
         xdg-desktop-portal-gtk
-        python3-gobject
         gsettings-desktop-schemas
         dconf
         adwaita-icon-theme
@@ -312,12 +311,6 @@ EOF
         sudo systemctl set-default graphical.target
     fi
 
-    # Register QuickShell FileChooser portal backend system-wide (required by xdg-desktop-portal)
-    if [ -d /usr/share/xdg-desktop-portal/portals ]; then
-        sudo install -m 0644 "$REPO_DIR/config/xdg-desktop-portal/quickshell.portal" \
-            /usr/share/xdg-desktop-portal/portals/quickshell.portal
-    fi
-
     # Hide GRUB boot menu for instant boot (hold Shift / tap Esc if you ever need it)
     if [ -f /etc/default/grub ] && command -v grub2-mkconfig >/dev/null 2>&1; then
         log "Configuring GRUB for instant hidden boot"
@@ -407,20 +400,11 @@ install_dotfiles() {
         ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
     fi
 
-    for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files launch-agent save-displays wallpaper-set screenshot kill-focused qs-file-portal; do
+    for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files launch-agent save-displays wallpaper-set screenshot kill-focused; do
         rm -f "$LOCAL_BIN/$helper"
         install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
         echo "  installed $LOCAL_BIN/$helper"
     done
-
-    # Register user D-Bus activation service for QuickShell FileChooser portal
-    mkdir -p "$HOME/.local/share/dbus-1/services"
-    cat > "$HOME/.local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.quickshell.service" <<EOF
-[D-BUS Service]
-Name=org.freedesktop.impl.portal.desktop.quickshell
-Exec=$LOCAL_BIN/qs-file-portal
-EOF
-    echo "  installed $HOME/.local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.quickshell.service"
 
     # Hide unwanted entries (btop, extra Thunar & xfce4-panel helpers) from the app launcher
     for junk in btop.desktop thunar-bulk-rename.desktop thunar-settings.desktop panel-desktop-handler.desktop panel-preferences.desktop; do
@@ -450,6 +434,7 @@ EOF
     if command -v gsettings >/dev/null 2>&1; then
         gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
         gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark' 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface icon-theme 'ThemedFolders' 2>/dev/null || true
         gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font 10' 2>/dev/null || true
     fi
 

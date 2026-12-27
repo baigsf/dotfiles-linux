@@ -37,7 +37,7 @@ done
 
 install -m 0644 "$REPO_DIR/config/zshrc" "$HOME/.zshrc"
 
-for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files launch-agent save-displays wallpaper-set screenshot kill-focused qs-file-portal; do
+for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files launch-agent save-displays wallpaper-set screenshot kill-focused; do
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
@@ -52,28 +52,19 @@ else
     ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
 fi
 
-# Register QuickShell FileChooser portal (D-Bus user service + system portal definition)
-mkdir -p "$HOME/.local/share/dbus-1/services"
-cat > "$HOME/.local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.quickshell.service" <<EOF
-[D-BUS Service]
-Name=org.freedesktop.impl.portal.desktop.quickshell
-Exec=$LOCAL_BIN/qs-file-portal
-EOF
-if [ -d /usr/share/xdg-desktop-portal/portals ]; then
-    sudo install -m 0644 "$REPO_DIR/config/xdg-desktop-portal/quickshell.portal" \
-        /usr/share/xdg-desktop-portal/portals/quickshell.portal
-fi
+# One-off cleanup: remove scrapped QuickShell FileChooser portal and restore default GTK portal
 pkill -f "$LOCAL_BIN/qs-file-portal" 2>/dev/null || true
+rm -f "$LOCAL_BIN/qs-file-portal" "$HOME/.local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.quickshell.service"
+if [ -f /usr/share/xdg-desktop-portal/portals/quickshell.portal ]; then
+    sudo rm -f /usr/share/xdg-desktop-portal/portals/quickshell.portal
+fi
 if command -v systemctl >/dev/null 2>&1; then
     systemctl --user restart xdg-desktop-portal.service >/dev/null 2>&1 || true
 fi
 
-# Sync active theme to Alacritty & trigger live reload
+# Re-apply active theme (syncs Alacritty, GTK3/GTK4 Thunar CSS, ThemedFolders icons, QuickShell & Sway)
 CURRENT_THEME="$("$LOCAL_BIN/theme-set" --current 2>/dev/null || echo gruvpink)"
-if [ -f "$CONFIG_DIR/theme/themes/$CURRENT_THEME/alacritty.toml" ]; then
-    cp -f "$CONFIG_DIR/theme/themes/$CURRENT_THEME/alacritty.toml" "$CONFIG_DIR/theme/active-alacritty.toml"
-fi
-[ -f "$CONFIG_DIR/alacritty/alacritty.toml" ] && touch "$CONFIG_DIR/alacritty/alacritty.toml" 2>/dev/null || true
+"$LOCAL_BIN/theme-set" "$CURRENT_THEME" >/dev/null 2>&1 || true
 
 # Reload Sway (preserving current monitor layout & Hz)
 if [ -z "${SWAYSOCK:-}" ]; then
