@@ -301,7 +301,12 @@ PanelWindow {
             Keys.onEscapePressed: picker.cancelDialog()
             Keys.onReturnPressed: picker.confirmDialog()
             Keys.onEnterPressed: picker.confirmDialog()
-            Keys.onBackspacePressed: picker.goUp()
+            Keys.onPressed: event => {
+                if (event.key === Qt.Key_Backspace) {
+                    picker.goUp()
+                    event.accepted = true
+                }
+            }
         }
 
         ColumnLayout {
