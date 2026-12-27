@@ -15,8 +15,9 @@ if [ -f "$_DEFAULTS_FILE" ]; then
 fi
 unset _DEFAULTS_FILE
 
-# Enforce dark mode for GTK apps & file choosers
+# Enforce dark mode for GTK apps & route file choosers through XDG portal (QuickShell FilePicker)
 export GTK_THEME="adw-gtk3-dark:dark"
+export GTK_USE_PORTAL=1
 
 # Simple eza aliases (uses terminal ANSI palette so it follows your active theme)
 if command -v eza >/dev/null 2>&1; then

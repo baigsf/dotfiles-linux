@@ -31,6 +31,7 @@ ShellRoot {
     NotificationCenter {}
     PowerMenu {}
     KeybindsModal {}
+    FilePicker { id: filePicker }
 
     // IPC handlers triggered by Sway keybindings (`qs ipc call menu <fn>`)
     IpcHandler {
@@ -57,5 +58,13 @@ ShellRoot {
         target: "theme"
 
         function reload(): void { Theme.reload() }
+    }
+
+    // IPC handler triggered by `qs-file-portal` (XDG Desktop Portal FileChooser)
+    IpcHandler {
+        target: "filepicker"
+
+        function open(reqFile: string): void { filePicker.openRequest(reqFile) }
+        function cancel(reqId: string): void { filePicker.cancelRequest(reqId) }
     }
 }

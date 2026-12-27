@@ -37,7 +37,7 @@ done
 
 install -m 0644 "$REPO_DIR/config/zshrc" "$HOME/.zshrc"
 
-for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files launch-agent save-displays wallpaper-set screenshot kill-focused; do
+for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files launch-agent save-displays wallpaper-set screenshot kill-focused qs-file-portal; do
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
 done
 
@@ -52,17 +52,20 @@ else
     ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
 fi
 
-# One-off migration: uninstall Helium (COPR) and install Brave Origin (official Brave DNF repo)
-if command -v dnf >/dev/null 2>&1; then
-    echo "==> Migrating browser: removing Helium and installing Brave Origin"
-    if rpm -q helium-bin >/dev/null 2>&1; then
-        sudo dnf remove -y helium-bin
-    fi
-    sudo dnf copr remove -y imput/helium >/dev/null 2>&1 || true
-    curl -fsSL https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo | sudo tee /etc/yum.repos.d/brave-browser.repo >/dev/null
-    if ! rpm -q brave-origin >/dev/null 2>&1; then
-        sudo dnf install -y brave-origin
-    fi
+# Register QuickShell FileChooser portal (D-Bus user service + system portal definition)
+mkdir -p "$HOME/.local/share/dbus-1/services"
+cat > "$HOME/.local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.quickshell.service" <<EOF
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.quickshell
+Exec=$LOCAL_BIN/qs-file-portal
+EOF
+if [ -d /usr/share/xdg-desktop-portal/portals ]; then
+    sudo install -m 0644 "$REPO_DIR/config/xdg-desktop-portal/quickshell.portal" \
+        /usr/share/xdg-desktop-portal/portals/quickshell.portal
+fi
+pkill -f "$LOCAL_BIN/qs-file-portal" 2>/dev/null || true
+if command -v systemctl >/dev/null 2>&1; then
+    systemctl --user restart xdg-desktop-portal.service >/dev/null 2>&1 || true
 fi
 
 # Sync active theme to Alacritty & trigger live reload
