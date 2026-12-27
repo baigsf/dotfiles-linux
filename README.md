@@ -9,6 +9,7 @@ I got tired of dealing with Arch and bleeding-edge breakage, so this is my clean
 - **All-QuickShell UI**: Login greeter (`greetd` + `Quickshell.Services.Greetd`), centered 12-hour clock with clickable calendar, icon-only status bar, App Launcher, Main Menu, Live Theme Switcher, Wallpaper Picker, Defaults Menu, Wi-Fi Menu (`nmcli`), Bluetooth Menu (`Quickshell.Bluetooth`), Audio Menu (output/input volume + device switching), Notification Center + DND, Power Menu, and Keybindings Cheatsheet.
 - **Live Theme Switching**: boots into **GruvPink** (charcoal grey, pink, cream yellow) by default, with instant hot-switching to **Monochrome**, **Tokyo Night**, **Gruvbox**, **Catppuccin Mocha**, **Nord**, **Rosé Pine**, and **Kanagawa** across QuickShell, Sway, Alacritty, and the login greeter.
 - **System-wide Dark Mode**: GTK3/GTK4/libadwaita, Thunar, and browser file chooser portals forced to `Adwaita-dark` / `prefer-dark`.
+- **Zero Community / COPR Packages**: uses only official Fedora DNF repos, RPM Fusion, first-party vendor repos (Brave, Proton VPN, Tailscale), and Flathub — zero COPR or community-maintained packages.
 - **Standalone Install**: copies configs directly into `~/.config` and `~/.local/bin` (no repo symlinks required) and creates standard home directories.
 
 ---
@@ -36,7 +37,7 @@ cd ~/dotfiles-linux && ./update.sh
 
 ## Included Software
 - **WM & Shell**: `sway`, `swaybg`, `swaylock`, `swayidle`, `quickshell`, `greetd`, `wdisplays`
-- **Terminal & Shell**: `alacritty` (`JetBrainsMono Nerd Font Mono`), `zsh` (default), `starship`, `zoxide` (aliased to `cd`), `fzf`, `neovim`
+- **Terminal & Shell**: `alacritty` (default terminal, `JetBrainsMono Nerd Font Mono`), `zsh` (default shell), `starship`, `zoxide` (aliased to `cd`), `fzf`, `neovim`
 - **Apps**: `zen-browser` (default browser via Flathub), `brave-origin` (backup browser via official Brave DNF repo), `Thunar` (file manager), `celluloid` + `ffmpeg`, `imv` (image viewer), `discord` (DNF / RPM Fusion), `proton-vpn-gnome-desktop` (official Proton DNF repo), plus `Spotify`, `Gear Lever`, and `LocalSend` (Flathub, with `firewalld` port `53317` TCP/UDP opened automatically)
 - **Utilities**: `grim`, `slurp`, `wl-clipboard`, `libnotify`, `brightnessctl`, `playerctl`, `pavucontrol`, PipeWire, NetworkManager, BlueZ
 
