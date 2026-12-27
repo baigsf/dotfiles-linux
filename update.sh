@@ -18,7 +18,7 @@ mkdir -p "$CONFIG_DIR/theme" "$LOCAL_BIN"
 for pair in \
     "config/sway:sway" \
     "config/quickshell:quickshell" \
-    "config/ghostty:ghostty" \
+    "config/alacritty:alacritty" \
     "config/defaults:defaults" \
     "config/gtk-3.0:gtk-3.0" \
     "config/gtk-4.0:gtk-4.0" \
@@ -52,6 +52,26 @@ else
     ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
 fi
 
+# One-off migration: switch from Ghostty (COPR) to official Fedora DNF Alacritty
+if command -v dnf >/dev/null 2>&1; then
+    echo "==> Migrating terminal: installing Alacritty and removing Ghostty"
+    if ! rpm -q alacritty >/dev/null 2>&1; then
+        sudo dnf install -y alacritty
+    fi
+    if rpm -q ghostty >/dev/null 2>&1; then
+        sudo dnf remove -y ghostty
+    fi
+    sudo dnf copr remove -y scottames/ghostty >/dev/null 2>&1 || true
+fi
+rm -rf "$CONFIG_DIR/ghostty"
+
+# Sync active theme to Alacritty & trigger live reload
+CURRENT_THEME="$("$LOCAL_BIN/theme-set" --current 2>/dev/null || echo gruvpink)"
+if [ -f "$CONFIG_DIR/theme/themes/$CURRENT_THEME/alacritty.toml" ]; then
+    cp -f "$CONFIG_DIR/theme/themes/$CURRENT_THEME/alacritty.toml" "$CONFIG_DIR/theme/active-alacritty.toml"
+fi
+[ -f "$CONFIG_DIR/alacritty/alacritty.toml" ] && touch "$CONFIG_DIR/alacritty/alacritty.toml" 2>/dev/null || true
+
 # Reload Sway (preserving current monitor layout & Hz)
 if [ -z "${SWAYSOCK:-}" ]; then
     SWAYSOCK="$(find "/run/user/$(id -u)" -maxdepth 1 -name 'sway-ipc.*.sock' 2>/dev/null | head -n 1 || true)"
@@ -63,8 +83,7 @@ if [ -n "${SWAYSOCK:-}" ] && command -v swaymsg >/dev/null 2>&1; then
     swaymsg reload >/dev/null 2>&1 || true
 fi
 
-# Live-reload Ghostty & restart QuickShell
-pkill -SIGUSR2 ghostty 2>/dev/null || true
+# Restart QuickShell
 if command -v quickshell >/dev/null 2>&1; then
     echo "==> Restarting QuickShell"
     if command -v systemctl >/dev/null 2>&1 && systemctl --user is-active --quiet sway-session.target 2>/dev/null; then

@@ -54,9 +54,8 @@ install_packages() {
         exit 1
     fi
 
-    log "Enabling COPRs (Ghostty, Helium) and RPM Fusion (for mpv)"
+    log "Enabling COPR (Helium) and RPM Fusion (for mpv)"
     sudo dnf install -y dnf-plugins-core || true
-    sudo dnf copr enable -y scottames/ghostty
     sudo dnf copr enable -y imput/helium
     sudo dnf install -y \
         "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
@@ -92,7 +91,7 @@ install_packages() {
         quickshell
 
         # Apps: Terminal, Editor, Browser, File Manager (Omarchy-style), Media, Comms
-        ghostty
+        alacritty
         zsh
         zoxide
         fzf
@@ -373,10 +372,10 @@ copy_item() {
 install_dotfiles() {
     setup_home_dirs
 
-    log "Copying Sway, QuickShell, Ghostty, Defaults, Neovim, Themes, and CLI helpers"
+    log "Copying Sway, QuickShell, Alacritty, Defaults, Neovim, Themes, and CLI helpers"
     copy_item "$REPO_DIR/config/sway"       "$CONFIG_DIR/sway"
     copy_item "$REPO_DIR/config/quickshell" "$CONFIG_DIR/quickshell"
-    copy_item "$REPO_DIR/config/ghostty"    "$CONFIG_DIR/ghostty"
+    copy_item "$REPO_DIR/config/alacritty"  "$CONFIG_DIR/alacritty"
     copy_item "$REPO_DIR/config/defaults"   "$CONFIG_DIR/defaults"
     copy_item "$REPO_DIR/config/gtk-3.0"    "$CONFIG_DIR/gtk-3.0"
     copy_item "$REPO_DIR/config/gtk-4.0"    "$CONFIG_DIR/gtk-4.0"

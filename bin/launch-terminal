@@ -5,5 +5,5 @@ DEFAULTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/defaults/defaults.conf"
 # shellcheck disable=SC1090
 [ -f "$DEFAULTS_FILE" ] && source "$DEFAULTS_FILE"
 
-TERM_BIN="${TERMINAL:-ghostty}"
+TERM_BIN="${TERMINAL:-alacritty}"
 exec "$TERM_BIN" "$@"

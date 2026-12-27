@@ -1,0 +1,32 @@
+# Monochrome - Alacritty theme
+
+[colors.primary]
+background = "#0a0a0a"
+foreground = "#f5f5f5"
+
+[colors.cursor]
+cursor = "#ffffff"
+
+[colors.selection]
+background = "#f5f5f5"
+text = "#0a0a0a"
+
+[colors.normal]
+black = "#141414"
+red = "#cccccc"
+green = "#d4d4d4"
+yellow = "#e0e0e0"
+blue = "#b8b8b8"
+magenta = "#c8c8c8"
+cyan = "#dcdcdc"
+white = "#e5e5e5"
+
+[colors.bright]
+black = "#666666"
+red = "#e5e5e5"
+green = "#ededed"
+yellow = "#f5f5f5"
+blue = "#d4d4d4"
+magenta = "#e0e0e0"
+cyan = "#f0f0f0"
+white = "#ffffff"

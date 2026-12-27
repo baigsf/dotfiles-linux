@@ -23,7 +23,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-    property string currentTerminal: "ghostty"
+    property string currentTerminal: "alacritty"
     property string currentEditor: "nvim"
     property string currentBrowser: "zen-browser"
     property string currentFileManager: "thunar"
@@ -43,7 +43,7 @@ PanelWindow {
     }
 
     readonly property var categories: [
-        { key: "terminal",     label: "Terminal",                 presets: ["ghostty", "alacritty", "kitty", "wezterm"] },
+        { key: "terminal",     label: "Terminal",                 presets: ["alacritty", "kitty", "wezterm", "foot"] },
         { key: "editor",       label: "Text Editor",              presets: ["nvim", "vim", "hx", "nano", "code", "zed"] },
         { key: "browser",      label: "Browser",                  presets: ["zen-browser", "helium", "firefox", "chromium", "brave-browser"] },
         { key: "file_manager", label: "File Manager",             presets: ["thunar", "yazi", "ranger", "lf", "nautilus"] },
