@@ -2,7 +2,7 @@
 
 ![Desktop Preview](assets/desktop-preview-v2.png)
 
-Minimal **Sway (Wayland) + QuickShell** dotfiles on top of **Fedora Server**. Built for a fast, stable daily driver with live theme switching and zero COPR bloat.
+Minimal **Sway (Wayland) + QuickShell** dotfiles on top of **Fedora Server** — only 2 major dependencies (Sway and QuickShell). Built for a fast, stable daily driver with live theme switching and zero community packages.
 
 ## Install & Update
 
