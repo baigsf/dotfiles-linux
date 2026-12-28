@@ -13,6 +13,10 @@ default_border none
 default_floating_border none
 for_window [app_id=".*"] border none
 for_window [class=".*"] border none
+# Compact floating rectangle for browser Save/Open file chooser dialogs
+for_window [app_id="xdg-desktop-portal-gtk"] floating enable, resize set 760 440, move position center
+for_window [window_role="GtkFileChooserDialog"] floating enable, resize set 760 440, move position center
+for_window [title="^(Save|Open|Choose|Select) (File|Files|As|Folder).*"] floating enable, resize set 760 440, move position center
 gaps inner 5
 gaps outer 0
 smart_gaps off
