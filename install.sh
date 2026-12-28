@@ -332,13 +332,11 @@ EOF
 setup_home_dirs() {
     log "Creating home directories"
     mkdir -p \
-        "$HOME/AppImages" \
         "$HOME/code" \
         "$HOME/Desktop" \
         "$HOME/Downloads" \
         "$HOME/Music" \
         "$HOME/Pictures/Screenshots" \
-        "$HOME/roms" \
         "$HOME/Videos" \
         "$HOME/wallpapers" \
         "$HOME/.local/share/applications" \
