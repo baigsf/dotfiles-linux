@@ -43,7 +43,7 @@ PanelWindow {
         id: scanProc
         command: [
             "sh", "-c",
-            "for d in \"$HOME/Pictures/Wallpapers\" \"$HOME/Pictures\" \"$HOME/Downloads\"; do " +
+            "for d in \"$HOME/wallpapers\" \"$HOME/Pictures\" \"$HOME/Downloads\"; do " +
             "  [ -d \"$d\" ] && find \"$d\" -maxdepth 2 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \\) 2>/dev/null; " +
             "done | sort -u"
         ]

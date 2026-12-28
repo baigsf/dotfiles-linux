@@ -330,25 +330,21 @@ EOF
 # 4. Create Standard Home Folders & Copy Configs (standalone, no symlinks)
 # -----------------------------------------------------------------------------
 setup_home_dirs() {
-    log "Creating standard home directories"
+    log "Creating home directories"
     mkdir -p \
+        "$HOME/AppImages" \
+        "$HOME/code" \
         "$HOME/Desktop" \
-        "$HOME/Documents" \
         "$HOME/Downloads" \
         "$HOME/Music" \
         "$HOME/Pictures/Screenshots" \
-        "$HOME/Pictures/Wallpapers" \
+        "$HOME/roms" \
         "$HOME/Videos" \
-        "$HOME/Projects" \
-        "$HOME/AppImages" \
+        "$HOME/wallpapers" \
         "$HOME/.local/share/applications" \
         "$CONFIG_DIR" \
         "$CONFIG_DIR/theme" \
         "$LOCAL_BIN"
-
-    if command -v xdg-user-dirs-update >/dev/null 2>&1; then
-        xdg-user-dirs-update || true
-    fi
 }
 
 copy_item() {
@@ -384,6 +380,8 @@ install_dotfiles() {
     copy_item "$REPO_DIR/config/imv"        "$CONFIG_DIR/imv"
     copy_item "$REPO_DIR/config/xdg-desktop-portal" "$CONFIG_DIR/xdg-desktop-portal"
     copy_item "$REPO_DIR/config/starship.toml" "$CONFIG_DIR/starship.toml"
+    copy_item "$REPO_DIR/config/user-dirs.dirs" "$CONFIG_DIR/user-dirs.dirs"
+    copy_item "$REPO_DIR/config/user-dirs.conf" "$CONFIG_DIR/user-dirs.conf"
     copy_item "$REPO_DIR/config/zshrc"      "$HOME/.zshrc"
     copy_item "$REPO_DIR/nvim"              "$CONFIG_DIR/nvim"
     copy_item "$REPO_DIR/themes"            "$CONFIG_DIR/theme/themes"

@@ -27,6 +27,8 @@ for pair in \
     "config/imv:imv" \
     "config/xdg-desktop-portal:xdg-desktop-portal" \
     "config/starship.toml:starship.toml" \
+    "config/user-dirs.dirs:user-dirs.dirs" \
+    "config/user-dirs.conf:user-dirs.conf" \
     "nvim:nvim" \
     "themes:theme/themes"; do
     src="$REPO_DIR/${pair%%:*}"
