@@ -324,6 +324,19 @@ EOF
         sudo grub2-editenv - set menu_auto_hide=1 2>/dev/null || true
         sudo grub2-mkconfig -o /boot/grub2/grub.cfg >/dev/null 2>&1 || true
     fi
+
+    # Set SELinux to permissive mode (logs denials without blocking, keeps file labels intact)
+    if [ -f /etc/selinux/config ]; then
+        log "Setting SELinux to permissive mode"
+        if grep -q '^SELINUX=' /etc/selinux/config; then
+            sudo sed -i 's/^SELINUX=.*/SELINUX=permissive/' /etc/selinux/config
+        else
+            echo 'SELINUX=permissive' | sudo tee -a /etc/selinux/config >/dev/null
+        fi
+        if command -v setenforce >/dev/null 2>&1; then
+            sudo setenforce 0 2>/dev/null || true
+        fi
+    fi
 }
 
 # -----------------------------------------------------------------------------

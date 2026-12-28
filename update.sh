@@ -55,10 +55,17 @@ else
     ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
 fi
 
-# One-off fix: keep GTK/browser UI font on Noto Sans while keeping monospace on JetBrainsMono
-if command -v gsettings >/dev/null 2>&1; then
-    gsettings set org.gnome.desktop.interface font-name 'Noto Sans 10' 2>/dev/null || true
-    gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font 10' 2>/dev/null || true
+# One-off fix: set SELinux to permissive mode (immediate + persistent across reboots)
+if [ -f /etc/selinux/config ]; then
+    echo "==> Setting SELinux to permissive mode"
+    if grep -q '^SELINUX=' /etc/selinux/config; then
+        sudo sed -i 's/^SELINUX=.*/SELINUX=permissive/' /etc/selinux/config
+    else
+        echo 'SELINUX=permissive' | sudo tee -a /etc/selinux/config >/dev/null
+    fi
+    if command -v setenforce >/dev/null 2>&1; then
+        sudo setenforce 0 2>/dev/null || true
+    fi
 fi
 
 # Re-apply active theme (syncs Alacritty, GTK3/GTK4 Thunar CSS, ThemedFolders icons, QuickShell & Sway)
