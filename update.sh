@@ -55,6 +55,12 @@ else
     ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
 fi
 
+# One-off fix: keep GTK/browser UI font on Noto Sans while keeping monospace on JetBrainsMono
+if command -v gsettings >/dev/null 2>&1; then
+    gsettings set org.gnome.desktop.interface font-name 'Noto Sans 10' 2>/dev/null || true
+    gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font 10' 2>/dev/null || true
+fi
+
 # Re-apply active theme (syncs Alacritty, GTK3/GTK4 Thunar CSS, ThemedFolders icons, QuickShell & Sway)
 CURRENT_THEME="$("$LOCAL_BIN/theme-set" --current 2>/dev/null || echo gruvpink)"
 "$LOCAL_BIN/theme-set" "$CURRENT_THEME" >/dev/null 2>&1 || true
