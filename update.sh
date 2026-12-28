@@ -20,8 +20,6 @@ for pair in \
     "config/quickshell:quickshell" \
     "config/alacritty:alacritty" \
     "config/defaults:defaults" \
-    "config/gtk-3.0:gtk-3.0" \
-    "config/gtk-4.0:gtk-4.0" \
     "config/Thunar:Thunar" \
     "config/swaylock:swaylock" \
     "config/imv:imv" \
@@ -38,6 +36,9 @@ for pair in \
 done
 
 install -m 0644 "$REPO_DIR/config/zshrc" "$HOME/.zshrc"
+mkdir -p "$CONFIG_DIR/gtk-3.0" "$CONFIG_DIR/gtk-4.0"
+install -m 0644 "$REPO_DIR/config/gtk-3.0/settings.ini" "$CONFIG_DIR/gtk-3.0/settings.ini"
+install -m 0644 "$REPO_DIR/config/gtk-4.0/settings.ini" "$CONFIG_DIR/gtk-4.0/settings.ini"
 
 for helper in theme-set defaults-set launch-terminal launch-editor launch-browser launch-files launch-agent save-displays wallpaper-set screenshot kill-focused; do
     install -m 0755 "$REPO_DIR/bin/$helper" "$LOCAL_BIN/$helper"
