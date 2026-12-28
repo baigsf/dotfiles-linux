@@ -182,7 +182,7 @@ PanelWindow {
                     readonly property bool isSelected: index === launcher.selectedIndex
 
                     width: appList.width
-                    height: 44
+                    height: 38
                     radius: Theme.radiusSmall
                     color: isSelected ? Theme.accent : (rowMouse.containsMouse ? Theme.surface : "transparent")
 
@@ -218,31 +218,15 @@ PanelWindow {
                             }
                         }
 
-                        ColumnLayout {
+                        Text {
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignVCenter
-                            spacing: 1
-
-                            Text {
-                                Layout.fillWidth: true
-                                text: modelData.name || "Unknown"
-                                color: isSelected ? Theme.accentFg : Theme.fg
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 13
-                                font.bold: isSelected
-                                elide: Text.ElideRight
-                            }
-
-                            Text {
-                                Layout.fillWidth: true
-                                visible: (modelData.comment || "").length > 0
-                                text: modelData.comment || ""
-                                color: isSelected ? Theme.accentFg : Theme.fgMuted
-                                opacity: isSelected ? 0.8 : 1.0
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 10
-                                elide: Text.ElideRight
-                            }
+                            text: modelData.name || "Unknown"
+                            color: isSelected ? Theme.accentFg : Theme.fg
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 13
+                            font.bold: isSelected
+                            elide: Text.ElideRight
                         }
                     }
 
