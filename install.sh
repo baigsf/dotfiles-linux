@@ -335,7 +335,6 @@ setup_home_dirs() {
         "$HOME/code" \
         "$HOME/Desktop" \
         "$HOME/Downloads" \
-        "$HOME/Music" \
         "$HOME/Pictures/Screenshots" \
         "$HOME/Videos" \
         "$HOME/wallpapers" \
