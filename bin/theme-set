@@ -206,14 +206,42 @@ filechooser entry:focus {{
     border-color: {accent};
 }}
 
-window.thunar .standard-view .view:selected,
-window.thunar iconview:selected,
-window.thunar treeview.view:selected,
-window.thunar .sidebar .view:selected,
-filechooser .view:selected,
-filechooser placessidebar row:selected {{
+/* Main file/folder list selection: subtle lighter grey with theme text color (overrides adw-gtk3 alpha(@accent_bg_color, 0.25)) */
+treeview.view:selected,
+treeview.view:selected:focus,
+treeview.view:selected:backdrop,
+treeview.view:selected:hover,
+iconview:selected,
+iconview:selected:focus,
+iconview:selected:backdrop,
+iconview:selected:hover,
+.view:selected,
+.view:selected:focus,
+.view:selected:backdrop,
+window.thunar .standard-view treeview.view:selected,
+window.thunar .standard-view treeview.view:selected:focus,
+window.thunar .standard-view iconview:selected,
+window.thunar .standard-view iconview:selected:focus,
+filechooser treeview.view:selected,
+filechooser treeview.view:selected:focus {{
     background-color: {selection_bg};
+    background-image: none;
     color: {fg};
+}}
+
+/* Sidebar selection: keep accent color (pink in GruvPink) */
+window.thunar .sidebar treeview.view:selected,
+window.thunar .sidebar treeview.view:selected:focus,
+window.thunar .sidebar treeview.view:selected:backdrop,
+window.thunar .shortcuts-pane treeview.view:selected,
+window.thunar .shortcuts-pane treeview.view:selected:focus,
+window.thunar .shortcuts-pane treeview.view:selected:backdrop,
+placessidebar row:selected,
+placessidebar row:selected:focus,
+placessidebar row:selected:backdrop {{
+    background-color: {accent};
+    background-image: none;
+    color: {accent_fg};
     border-radius: 6px;
 }}
 
