@@ -52,16 +52,6 @@ else
     ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
 fi
 
-# One-off cleanup: remove scrapped QuickShell FileChooser portal and restore default GTK portal
-pkill -f "$LOCAL_BIN/qs-file-portal" 2>/dev/null || true
-rm -f "$LOCAL_BIN/qs-file-portal" "$HOME/.local/share/dbus-1/services/org.freedesktop.impl.portal.desktop.quickshell.service"
-if [ -f /usr/share/xdg-desktop-portal/portals/quickshell.portal ]; then
-    sudo rm -f /usr/share/xdg-desktop-portal/portals/quickshell.portal
-fi
-if command -v systemctl >/dev/null 2>&1; then
-    systemctl --user restart xdg-desktop-portal.service >/dev/null 2>&1 || true
-fi
-
 # Re-apply active theme (syncs Alacritty, GTK3/GTK4 Thunar CSS, ThemedFolders icons, QuickShell & Sway)
 CURRENT_THEME="$("$LOCAL_BIN/theme-set" --current 2>/dev/null || echo gruvpink)"
 "$LOCAL_BIN/theme-set" "$CURRENT_THEME" >/dev/null 2>&1 || true

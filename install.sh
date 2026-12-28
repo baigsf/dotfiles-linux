@@ -438,10 +438,11 @@ install_dotfiles() {
         gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font 10' 2>/dev/null || true
     fi
 
-    # Keep Thunar minimal (hide menubar by default; press Ctrl+M to toggle)
-    if command -v xfconf-query >/dev/null 2>&1; then
-        xfconf-query -c thunar -p /last-menubar-visible -n -t bool -s false 2>/dev/null || true
-    fi
+    # Install default Thunar layout & toolbar preferences (detailed view, minimal toolbar, hidden statusbar)
+    mkdir -p "$CONFIG_DIR/xfce4/xfconf/xfce-perchannel-xml"
+    sed "s|__HOME__|$HOME|g" "$REPO_DIR/config/Thunar/thunar.xml" \
+        > "$CONFIG_DIR/xfce4/xfconf/xfce-perchannel-xml/thunar.xml"
+    echo "  installed $CONFIG_DIR/xfce4/xfconf/xfce-perchannel-xml/thunar.xml"
 
     # Apply XDG file-type family defaults (video, images, pdf, files, browser)
     "$LOCAL_BIN/defaults-set" --apply || true
