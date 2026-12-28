@@ -188,7 +188,7 @@ PanelWindow {
                     readonly property bool isSelected: index === omarchyMenu.selectedIndex
 
                     width: menuList.width
-                    height: 40
+                    height: 36
                     radius: Theme.radiusSmall
                     color: isSelected ? Theme.accent : (itemMouse.containsMouse ? Theme.surface : "transparent")
 
@@ -208,37 +208,15 @@ PanelWindow {
                             horizontalAlignment: Text.AlignHCenter
                         }
 
-                        ColumnLayout {
+                        Text {
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignVCenter
-                            spacing: 1
-                            Text {
-                                Layout.fillWidth: true
-                                text: modelData.title
-                                color: isSelected ? Theme.accentFg : Theme.fg
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 12
-                                font.bold: true
-                                elide: Text.ElideRight
-                            }
-                            Text {
-                                Layout.fillWidth: true
-                                text: modelData.subtitle
-                                color: isSelected ? Theme.accentFg : Theme.fgMuted
-                                opacity: isSelected ? 0.8 : 1.0
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 10
-                                elide: Text.ElideRight
-                            }
-                        }
-
-                        Text {
-                            Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-                            horizontalAlignment: Text.AlignRight
-                            text: modelData.shortcut
-                            color: isSelected ? Theme.accentFg : Theme.fgMuted
+                            text: modelData.title
+                            color: isSelected ? Theme.accentFg : Theme.fg
                             font.family: Theme.fontFamily
-                            font.pixelSize: 10
+                            font.pixelSize: 13
+                            font.bold: isSelected
+                            elide: Text.ElideRight
                         }
                     }
 
