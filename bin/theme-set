@@ -5,8 +5,7 @@ THEME_ROOT="${XDG_CONFIG_HOME:-$HOME/.config}/theme"
 THEMES_DIR="$THEME_ROOT/themes"
 CURRENT_LINK="$THEME_ROOT/current"
 ACTIVE_JSON="$THEME_ROOT/active-colors.json"
-ACTIVE_ALACRITTY="$THEME_ROOT/active-alacritty.toml"
-ALACRITTY_CONF="${XDG_CONFIG_HOME:-$HOME/.config}/alacritty/alacritty.toml"
+ACTIVE_KITTY="$THEME_ROOT/active-kitty.conf"
 
 usage() {
     echo "Usage: theme-set <theme-name> | --list | --current"
@@ -58,10 +57,10 @@ mkdir -p "$THEME_ROOT"
 # Update Omarchy-style current theme symlink
 ln -sfn "$TARGET_DIR" "$CURRENT_LINK"
 
-# Copy colors.json & alacritty.toml to real files so watchers always receive inotify events
+# Copy colors.json & kitty.conf to real files so watchers always receive inotify events
 cp -f "$TARGET_DIR/colors.json" "$ACTIVE_JSON"
-if [ -f "$TARGET_DIR/alacritty.toml" ]; then
-    cp -f "$TARGET_DIR/alacritty.toml" "$ACTIVE_ALACRITTY"
+if [ -f "$TARGET_DIR/kitty.conf" ]; then
+    cp -f "$TARGET_DIR/kitty.conf" "$ACTIVE_KITTY"
 fi
 
 # Sync GTK3/GTK4 (Thunar + file choosers) CSS and themed folder icons from colors.json
@@ -351,10 +350,8 @@ if command -v qs >/dev/null 2>&1; then
     qs ipc call theme reload >/dev/null 2>&1 || true
 fi
 
-# Live-reload open Alacritty windows (touching main config guarantees inotify reload)
-if [ -f "$ALACRITTY_CONF" ]; then
-    touch "$ALACRITTY_CONF" >/dev/null 2>&1 || true
-fi
+# Live-reload open Kitty windows
+pkill -USR1 -x kitty 2>/dev/null || true
 
 # Reload Sway if active
 if [ -z "${SWAYSOCK:-}" ]; then

@@ -18,7 +18,7 @@ mkdir -p "$CONFIG_DIR/theme" "$LOCAL_BIN"
 for pair in \
     "config/sway:sway" \
     "config/quickshell:quickshell" \
-    "config/alacritty:alacritty" \
+    "config/kitty:kitty" \
     "config/defaults:defaults" \
     "config/Thunar:Thunar" \
     "config/swaylock:swaylock" \
@@ -55,20 +55,14 @@ else
     ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
 fi
 
-# One-off fix: set SELinux to permissive mode (immediate + persistent across reboots)
-if [ -f /etc/selinux/config ]; then
-    echo "==> Setting SELinux to permissive mode"
-    if grep -q '^SELINUX=' /etc/selinux/config; then
-        sudo sed -i 's/^SELINUX=.*/SELINUX=permissive/' /etc/selinux/config
-    else
-        echo 'SELINUX=permissive' | sudo tee -a /etc/selinux/config >/dev/null
-    fi
-    if command -v setenforce >/dev/null 2>&1; then
-        sudo setenforce 0 2>/dev/null || true
-    fi
+# One-off fix: uninstall Alacritty and remove its leftover config files
+if rpm -q alacritty >/dev/null 2>&1; then
+    echo "==> Removing Alacritty"
+    sudo dnf remove -y alacritty || true
 fi
+rm -rf "$CONFIG_DIR/alacritty" "$CONFIG_DIR/theme/active-alacritty.toml"
 
-# Re-apply active theme (syncs Alacritty, GTK3/GTK4 Thunar CSS, ThemedFolders icons, QuickShell & Sway)
+# Re-apply active theme (syncs Kitty, GTK3/GTK4 Thunar CSS, ThemedFolders icons, QuickShell & Sway)
 CURRENT_THEME="$("$LOCAL_BIN/theme-set" --current 2>/dev/null || echo gruvpink)"
 "$LOCAL_BIN/theme-set" "$CURRENT_THEME" >/dev/null 2>&1 || true
 

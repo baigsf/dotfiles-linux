@@ -33,7 +33,7 @@ Installer flags: `--dotfiles-only` · `--no-greetd` · `--theme=<name>` (default
 ### Sway
 | Shortcut | Action |
 |---|---|
-| `Super + Return` | Terminal (`alacritty`) |
+| `Super + Return` | Terminal (`kitty`) |
 | `Super + Shift + E / B / F / A` | Editor / Browser / Files / Coding Agent |
 | `Super + W` / `Super + Q` | Close window |
 | `Super + F` / `Super + T` | Fullscreen / Floating |

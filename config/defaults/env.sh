@@ -3,7 +3,7 @@ _DEFAULTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/defaults/defaults.conf"
 if [ -f "$_DEFAULTS_FILE" ]; then
     # shellcheck disable=SC1090
     source "$_DEFAULTS_FILE"
-    export TERMINAL="${TERMINAL:-alacritty}"
+    export TERMINAL="${TERMINAL:-kitty}"
     export EDITOR="${EDITOR:-nvim}"
     export VISUAL="${EDITOR:-nvim}"
     export BROWSER="${BROWSER:-zen-browser}"

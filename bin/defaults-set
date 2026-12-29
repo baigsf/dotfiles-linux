@@ -7,7 +7,7 @@ DEFAULTS_FILE="$DEFAULTS_DIR/defaults.conf"
 mkdir -p "$DEFAULTS_DIR"
 if [ ! -f "$DEFAULTS_FILE" ]; then
     cat > "$DEFAULTS_FILE" <<'EOF'
-TERMINAL="alacritty"
+TERMINAL="kitty"
 EDITOR="nvim"
 BROWSER="zen-browser"
 FILE_MANAGER="thunar"
@@ -132,7 +132,7 @@ usage() {
 Usage: defaults-set <key> <value> | --list | --apply
 Keys: terminal, editor, browser, file_manager, agent, video, image, pdf
 Examples:
-  defaults-set terminal alacritty
+  defaults-set terminal kitty
   defaults-set editor nvim
   defaults-set browser brave-origin
   defaults-set file_manager thunar

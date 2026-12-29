@@ -91,7 +91,7 @@ install_packages() {
         quickshell
 
         # Apps: Terminal, Editor, Browser, File Manager (Omarchy-style), Media, Comms
-        alacritty
+        kitty
         zsh
         zoxide
         fzf
@@ -378,10 +378,10 @@ copy_item() {
 install_dotfiles() {
     setup_home_dirs
 
-    log "Copying Sway, QuickShell, Alacritty, Defaults, Neovim, Themes, and CLI helpers"
+    log "Copying Sway, QuickShell, Kitty, Defaults, Neovim, Themes, and CLI helpers"
     copy_item "$REPO_DIR/config/sway"       "$CONFIG_DIR/sway"
     copy_item "$REPO_DIR/config/quickshell" "$CONFIG_DIR/quickshell"
-    copy_item "$REPO_DIR/config/alacritty"  "$CONFIG_DIR/alacritty"
+    copy_item "$REPO_DIR/config/kitty"      "$CONFIG_DIR/kitty"
     copy_item "$REPO_DIR/config/defaults"   "$CONFIG_DIR/defaults"
     mkdir -p "$CONFIG_DIR/gtk-3.0" "$CONFIG_DIR/gtk-4.0"
     install -m 0644 "$REPO_DIR/config/gtk-3.0/settings.ini" "$CONFIG_DIR/gtk-3.0/settings.ini"
