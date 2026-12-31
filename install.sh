@@ -291,6 +291,11 @@ configure_services() {
         sudo install -m 0644 "$REPO_DIR/themes/$DEFAULT_THEME/colors.json" /etc/greetd/theme-colors.json
         sudo chown "$USER:$greeter_user" /etc/greetd/theme-colors.json 2>/dev/null || sudo chown "$USER:$USER" /etc/greetd/theme-colors.json
 
+        # Allow user's `save-displays` to sync monitor resolution/refresh rate to the greeter without sudo
+        printf '# Synced by save-displays\n' | sudo tee /etc/greetd/sway-outputs.conf >/dev/null
+        sudo chmod 0644 /etc/greetd/sway-outputs.conf
+        sudo chown "$USER:$greeter_user" /etc/greetd/sway-outputs.conf 2>/dev/null || sudo chown "$USER:$USER" /etc/greetd/sway-outputs.conf
+
         sudo tee /etc/greetd/config.toml >/dev/null <<EOF
 [terminal]
 vt = 1

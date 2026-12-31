@@ -14,8 +14,9 @@ if [ -z "${SWAYSOCK:-}" ] || ! command -v swaymsg >/dev/null 2>&1 || ! command -
 fi
 
 OUT_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/sway-outputs.conf"
+GREETER_OUT_FILE="/etc/greetd/sway-outputs.conf"
 
-swaymsg -t get_outputs | python3 -c '
+OUTPUT_CONF="$(swaymsg -t get_outputs | python3 -c '
 import json, sys
 
 outputs = json.load(sys.stdin)
@@ -51,7 +52,18 @@ for o in outputs:
     lines.append(" ".join(parts))
 
 print("\n".join(lines))
-' > "$OUT_FILE"
+')"
+
+if [ -z "$OUTPUT_CONF" ]; then
+    exit 0
+fi
+
+printf '%s\n' "$OUTPUT_CONF" > "$OUT_FILE"
+
+# Sync display settings to greetd greeter if installed & writable (write in-place, omit disable rules)
+if [ -w "$GREETER_OUT_FILE" ]; then
+    printf '%s\n' "$OUTPUT_CONF" | grep -v ' disable$' > "$GREETER_OUT_FILE" || true
+fi
 
 if [ "${1:-}" != "--quiet" ] && command -v notify-send >/dev/null 2>&1; then
     notify-send -a "Displays" "Monitor layout saved" "Persisted to ~/.config/sway-outputs.conf" >/dev/null 2>&1 || true

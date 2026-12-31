@@ -55,12 +55,19 @@ else
     ln -sf ../quickshell.service "$CONFIG_DIR/systemd/user/sway-session.target.wants/quickshell.service"
 fi
 
-# One-off fix: uninstall Alacritty and remove its leftover config files
-if rpm -q alacritty >/dev/null 2>&1; then
-    echo "==> Removing Alacritty"
-    sudo dnf remove -y alacritty || true
+# One-off fix: sync display settings (resolution/Hz/scale/pos) to greetd greeter
+if [ -d /etc/greetd ]; then
+    echo "==> Updating greetd Sway config for display sync"
+    greeter_user="greetd"
+    id -u greetd >/dev/null 2>&1 || greeter_user="greeter"
+    sudo install -m 0644 "$REPO_DIR/config/greeter/sway-greeter.conf" /etc/greetd/sway-greeter.conf
+    if [ ! -f /etc/greetd/sway-outputs.conf ]; then
+        printf '# Synced by save-displays\n' | sudo tee /etc/greetd/sway-outputs.conf >/dev/null
+    fi
+    sudo chmod 0644 /etc/greetd/sway-outputs.conf
+    sudo chown "$USER:$greeter_user" /etc/greetd/sway-outputs.conf 2>/dev/null || sudo chown "$USER:$USER" /etc/greetd/sway-outputs.conf
+    sudo restorecon -RF /etc/greetd 2>/dev/null || true
 fi
-rm -rf "$CONFIG_DIR/alacritty" "$CONFIG_DIR/theme/active-alacritty.toml"
 
 # Re-apply active theme (syncs Kitty, GTK3/GTK4 Thunar CSS, ThemedFolders icons, QuickShell & Sway)
 CURRENT_THEME="$("$LOCAL_BIN/theme-set" --current 2>/dev/null || echo gruvpink)"
