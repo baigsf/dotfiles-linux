@@ -43,9 +43,7 @@ PanelWindow {
         id: scanProc
         command: [
             "sh", "-c",
-            "for d in \"$HOME/wallpapers\" \"$HOME/Pictures\" \"$HOME/Downloads\"; do " +
-            "  [ -d \"$d\" ] && find \"$d\" -maxdepth 2 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \\) 2>/dev/null; " +
-            "done | sort -u"
+            "[ -d \"$HOME/wallpapers\" ] && find \"$HOME/wallpapers\" -maxdepth 2 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \\) 2>/dev/null | sort -u"
         ]
         stdout: SplitParser {
             onRead: line => {
@@ -119,7 +117,7 @@ PanelWindow {
                 }
 
                 Text {
-                    text: "(" + wallMenu.images.length + " in Downloads / Pictures)"
+                    text: "(" + wallMenu.images.length + " in ~/wallpapers)"
                     color: Theme.fgMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 10
@@ -250,7 +248,7 @@ PanelWindow {
                 Text {
                     visible: wallMenu.images.length === 0
                     anchors.centerIn: parent
-                    text: "No images found in ~/Downloads or ~/Pictures"
+                    text: "No images found in ~/wallpapers"
                     color: Theme.fgMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 12

@@ -128,7 +128,7 @@ bindsym $mod+Mod1+space exec qs ipc call menu toggleOmarchy
 # Theme Switcher (Tokyo Night, Gruvbox, Catppuccin, Nord, Rosé Pine, Kanagawa)
 bindsym $mod+Ctrl+t exec qs ipc call menu toggleTheme
 
-# Wallpaper Picker (scans ~/Downloads and ~/Pictures)
+# Wallpaper Picker (scans ~/wallpapers)
 bindsym $mod+Ctrl+w exec qs ipc call menu toggleWallpaper
 
 # Default Apps Menu (Terminal, Editor, Browser, File Manager, Agent)
