@@ -198,14 +198,26 @@ PanelWindow {
                         anchors.rightMargin: 12
                         spacing: 12
 
-                        Text {
-                            text: modelData.icon
-                            color: isSelected ? Theme.accentFg : Theme.accent
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 14
+                        Item {
                             Layout.preferredWidth: 20
+                            Layout.preferredHeight: 20
                             Layout.alignment: Qt.AlignVCenter
-                            horizontalAlignment: Text.AlignHCenter
+
+                            TailscaleIcon {
+                                visible: modelData.id === "tailscale"
+                                anchors.centerIn: parent
+                                iconSize: 13
+                                color: isSelected ? Theme.accentFg : Theme.accent
+                            }
+
+                            Text {
+                                visible: modelData.id !== "tailscale"
+                                anchors.centerIn: parent
+                                text: modelData.icon
+                                color: isSelected ? Theme.accentFg : Theme.accent
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 14
+                            }
                         }
 
                         Text {
