@@ -17,6 +17,8 @@ for_window [class=".*"] border none
 for_window [app_id="xdg-desktop-portal-gtk"] floating enable, resize set 760 440, move position center
 for_window [window_role="GtkFileChooserDialog"] floating enable, resize set 760 440, move position center
 for_window [title="^(Save|Open|Choose|Select) (File|Files|As|Folder).*"] floating enable, resize set 760 440, move position center
+# Centered floating terminal for Omarchy System Update popup
+for_window [app_id="system-update"] floating enable, resize set 860 540, move position center
 gaps inner 5
 gaps outer 0
 smart_gaps off

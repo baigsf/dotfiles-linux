@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+# Centered floating terminal updater for Fedora (DNF) + Flatpak.
+# Pass --terminal to spawn a centered floating window (matched by Sway app_id="system-update").
+
+if [ "${1:-}" = "--terminal" ]; then
+    DEFAULTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/defaults/defaults.conf"
+    # shellcheck disable=SC1090
+    [ -f "$DEFAULTS_FILE" ] && source "$DEFAULTS_FILE"
+
+    TERM_BIN="${TERMINAL:-kitty}"
+    SELF="$(readlink -f "$0")"
+
+    case "$(basename "$TERM_BIN")" in
+        kitty)
+            exec "$TERM_BIN" --class system-update --title "System Update" "$SELF"
+            ;;
+        alacritty)
+            exec "$TERM_BIN" --class system-update --title "System Update" -e "$SELF"
+            ;;
+        foot)
+            exec "$TERM_BIN" --app-id system-update --title "System Update" "$SELF"
+            ;;
+        *)
+            exec "$TERM_BIN" -e "$SELF"
+            ;;
+    esac
+fi
+
+BOLD='\033[1m'
+DIM='\033[2m'
+GREEN='\033[1;32m'
+RED='\033[1;31m'
+RESET='\033[0m'
+
+DNF_RC=0
+FLATPAK_RC=0
+
+printf '%b==> Updating & upgrading Fedora packages (dnf)%b\n\n' "$BOLD" "$RESET"
+if command -v dnf >/dev/null 2>&1; then
+    sudo dnf update -y || DNF_RC=$?
+    sudo dnf upgrade -y || DNF_RC=$?
+else
+    printf '%bdnf not found, skipping.%b\n' "$DIM" "$RESET"
+fi
+
+printf '\n%b==> Updating Flatpak packages%b\n\n' "$BOLD" "$RESET"
+if command -v flatpak >/dev/null 2>&1; then
+    flatpak update -y || FLATPAK_RC=$?
+else
+    printf '%bflatpak not found, skipping.%b\n' "$DIM" "$RESET"
+fi
+
+echo
+if [ "$DNF_RC" -eq 0 ] && [ "$FLATPAK_RC" -eq 0 ]; then
+    printf '%b==> System update complete!%b\n' "$GREEN" "$RESET"
+else
+    printf '%b==> Update finished with errors (dnf=%d, flatpak=%d)%b\n' "$RED" "$DNF_RC" "$FLATPAK_RC" "$RESET"
+fi
+
+printf '\n%bPress any key to close...%b' "$DIM" "$RESET"
+read -r -n 1 -s || true
+echo

@@ -25,6 +25,7 @@ PanelWindow {
 
     property string query: ""
     property int selectedIndex: 0
+    property double lastNavMs: 0
 
     readonly property var allItems: [
         { id: "launcher",      icon: "\uf002", title: "Apps",          subtitle: "Launch applications",            shortcut: "Super+Space" },
@@ -34,6 +35,7 @@ PanelWindow {
         { id: "wifi",          icon: "\uf1eb", title: "Wi-Fi",         subtitle: "Manage wireless networks",       shortcut: "Super+I" },
         { id: "tailscale",     icon: "\uf0e8", title: "Tailscale",     subtitle: "Toggle VPN & copy peer IPs",     shortcut: "" },
         { id: "bluetooth",     icon: "\uf293", title: "Bluetooth",     subtitle: "Pair & connect devices",         shortcut: "Super+B" },
+        { id: "update",        icon: "\uf019", title: "Update",        subtitle: "Upgrade DNF & Flatpak packages", shortcut: "" },
         { id: "displays",      icon: "\uf108", title: "Displays",      subtitle: "Arrange monitors (wdisplays)",   shortcut: "" },
         { id: "saveDisplays",  icon: "\uf0c7", title: "Save Displays", subtitle: "Persist current monitor layout", shortcut: "" },
         { id: "notifications", icon: "\uf0f3", title: "Notifications", subtitle: "View history & toggle DND",      shortcut: "Super+N" },
@@ -56,11 +58,17 @@ PanelWindow {
         if (isOpen) {
             query = ""
             selectedIndex = 0
+            menuList.positionViewAtBeginning()
             filterInput.forceActiveFocus()
         }
     }
 
     onQueryChanged: selectedIndex = 0
+    onSelectedIndexChanged: {
+        if (filteredItems.length > 0) {
+            menuList.positionViewAtIndex(selectedIndex, ListView.Contain)
+        }
+    }
 
     Process {
         id: screenshotProc
@@ -82,6 +90,18 @@ PanelWindow {
         command: [Quickshell.env("HOME") + "/.local/bin/save-displays"]
     }
 
+    function moveSelection(delta, event) {
+        if (filteredItems.length === 0) return
+        const now = Date.now()
+        if (event && event.isAutoRepeat && (now - lastNavMs) < 55) {
+            event.accepted = true
+            return
+        }
+        lastNavMs = now
+        selectedIndex = (selectedIndex + delta + filteredItems.length) % filteredItems.length
+        if (event) event.accepted = true
+    }
+
     function activateSelected() {
         if (filteredItems.length === 0) return
         const idx = Math.max(0, Math.min(selectedIndex, filteredItems.length - 1))
@@ -100,6 +120,9 @@ PanelWindow {
         } else if (item.id === "saveDisplays") {
             ShellState.close()
             saveDisplaysProc.running = true
+        } else if (item.id === "update") {
+            ShellState.close()
+            Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/system-update", "--terminal"])
         } else {
             ShellState.open(item.id)
         }
@@ -152,16 +175,8 @@ PanelWindow {
                     Keys.onEscapePressed: ShellState.close()
                     Keys.onReturnPressed: omarchyMenu.activateSelected()
                     Keys.onEnterPressed: omarchyMenu.activateSelected()
-                    Keys.onDownPressed: {
-                        if (omarchyMenu.filteredItems.length > 0) {
-                            omarchyMenu.selectedIndex = (omarchyMenu.selectedIndex + 1) % omarchyMenu.filteredItems.length
-                        }
-                    }
-                    Keys.onUpPressed: {
-                        if (omarchyMenu.filteredItems.length > 0) {
-                            omarchyMenu.selectedIndex = (omarchyMenu.selectedIndex - 1 + omarchyMenu.filteredItems.length) % omarchyMenu.filteredItems.length
-                        }
-                    }
+                    Keys.onDownPressed: (event) => omarchyMenu.moveSelection(1, event)
+                    Keys.onUpPressed: (event) => omarchyMenu.moveSelection(-1, event)
 
                     Text {
                         visible: filterInput.text.length === 0
@@ -180,6 +195,7 @@ PanelWindow {
                 Layout.fillHeight: true
                 clip: true
                 spacing: 4
+                currentIndex: omarchyMenu.selectedIndex
                 model: omarchyMenu.filteredItems
 
                 delegate: Rectangle {
