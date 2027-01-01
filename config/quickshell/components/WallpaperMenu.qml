@@ -26,12 +26,45 @@ PanelWindow {
     property var images: []
     property var _scanBuffer: []
     property var pendingCmd: []
+    property int selectedIndex: 0
+    property double lastNavMs: 0
 
     onIsOpenChanged: {
         if (isOpen) {
+            selectedIndex = 0
+            wallGrid.positionViewAtBeginning()
             scanWallpapers()
             wallKeyTrap.forceActiveFocus()
         }
+    }
+
+    onSelectedIndexChanged: {
+        if (images.length > 0) {
+            wallGrid.positionViewAtIndex(selectedIndex, GridView.Contain)
+        }
+    }
+
+    function gridColumns() {
+        return Math.max(1, Math.floor(wallGrid.width / wallGrid.cellWidth))
+    }
+
+    function moveSelection(delta, event) {
+        if (images.length === 0) return
+        const now = Date.now()
+        if (event && event.isAutoRepeat && (now - lastNavMs) < 55) {
+            event.accepted = true
+            return
+        }
+        lastNavMs = now
+        const next = Math.max(0, Math.min(images.length - 1, selectedIndex + delta))
+        selectedIndex = next
+        if (event) event.accepted = true
+    }
+
+    function applySelected() {
+        if (images.length === 0) return
+        const idx = Math.max(0, Math.min(selectedIndex, images.length - 1))
+        applyWallpaper(images[idx].path)
     }
 
     function scanWallpapers() {
@@ -57,6 +90,11 @@ PanelWindow {
         }
         onExited: {
             wallMenu.images = wallMenu._scanBuffer.slice()
+            if (wallMenu.images.length === 0) {
+                wallMenu.selectedIndex = 0
+            } else if (wallMenu.selectedIndex >= wallMenu.images.length) {
+                wallMenu.selectedIndex = wallMenu.images.length - 1
+            }
         }
     }
 
@@ -97,6 +135,12 @@ PanelWindow {
             id: wallKeyTrap
             focus: wallMenu.isOpen
             Keys.onEscapePressed: ShellState.close()
+            Keys.onReturnPressed: wallMenu.applySelected()
+            Keys.onEnterPressed: wallMenu.applySelected()
+            Keys.onLeftPressed: (event) => wallMenu.moveSelection(-1, event)
+            Keys.onRightPressed: (event) => wallMenu.moveSelection(1, event)
+            Keys.onUpPressed: (event) => wallMenu.moveSelection(-wallMenu.gridColumns(), event)
+            Keys.onDownPressed: (event) => wallMenu.moveSelection(wallMenu.gridColumns(), event)
         }
 
         ColumnLayout {
@@ -183,10 +227,13 @@ PanelWindow {
                 clip: true
                 cellWidth: 204
                 cellHeight: 146
+                currentIndex: wallMenu.selectedIndex
                 model: wallMenu.images
 
                 delegate: Item {
                     required property var modelData
+                    required property int index
+                    readonly property bool isSelected: index === wallMenu.selectedIndex
                     width: wallGrid.cellWidth
                     height: wallGrid.cellHeight
 
@@ -195,8 +242,8 @@ PanelWindow {
                         anchors.margins: 5
                         radius: Theme.radiusSmall
                         color: Theme.bgAlt
-                        border.width: 1
-                        border.color: cardMouse.containsMouse ? Theme.accent : Theme.border
+                        border.width: isSelected ? 2 : 1
+                        border.color: (isSelected || cardMouse.containsMouse) ? Theme.accent : Theme.border
                         clip: true
 
                         ColumnLayout {
@@ -216,7 +263,7 @@ PanelWindow {
                             Rectangle {
                                 Layout.fillWidth: true
                                 implicitHeight: 26
-                                color: Theme.bgAlt
+                                color: isSelected ? Theme.accent : Theme.bgAlt
 
                                 Text {
                                     anchors {
@@ -227,9 +274,10 @@ PanelWindow {
                                         rightMargin: 8
                                     }
                                     text: modelData.name
-                                    color: Theme.fg
+                                    color: isSelected ? Theme.accentFg : Theme.fg
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 10
+                                    font.bold: isSelected
                                     elide: Text.ElideRight
                                 }
                             }
@@ -240,6 +288,7 @@ PanelWindow {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
+                            onEntered: wallMenu.selectedIndex = index
                             onClicked: wallMenu.applyWallpaper(modelData.path)
                         }
                     }
@@ -258,7 +307,7 @@ PanelWindow {
             RowLayout {
                 Layout.fillWidth: true
                 Text {
-                    text: "Click any image to set wallpaper   ·   CLI: wallpaper-set <file>"
+                    text: "Arrows Navigate   ·   Enter Apply   ·   CLI: wallpaper-set <file>"
                     color: Theme.fgMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 10
