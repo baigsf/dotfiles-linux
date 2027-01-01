@@ -8,29 +8,49 @@ DEFAULTS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/defaults/defaults.conf"
 TERM_BIN="${TERMINAL:-kitty}"
 AGENT_BIN="${AGENT:-t3-code}"
 
+find_t3_desktop_entry() {
+    local dir file
+    for dir in "${XDG_DATA_HOME:-$HOME/.local/share}/applications" /usr/share/applications; do
+        [ -d "$dir" ] || continue
+        for file in "$dir"/*[Tt]3*[Cc]ode*.desktop "$dir"/t3code*.desktop; do
+            [ -f "$file" ] || continue
+            # Skip hidden/URL-handler-only entries (e.g. com.t3tools.T3Code.desktop)
+            if grep -qiE '^(NoDisplay|Hidden)=true[[:space:]]*$' "$file"; then
+                continue
+            fi
+            basename "$file" .desktop
+            return 0
+        done
+    done
+    return 1
+}
+
 launch_t3_code() {
+    # Prefer the installed .desktop entry (e.g. Gear Lever's t3_code_beta.desktop)
+    # so custom env vars like T3CODE_HOME stay consistent with the app launcher.
+    if command -v gtk-launch >/dev/null 2>&1; then
+        local entry
+        if entry="$(find_t3_desktop_entry)"; then
+            exec gtk-launch "$entry" "$@"
+        fi
+    fi
+
     if command -v t3-code >/dev/null 2>&1; then
         exec t3-code "$@"
     elif command -v t3code >/dev/null 2>&1; then
         exec t3code "$@"
     fi
 
-    # Gear Lever or manual AppImage in ~/AppImages
+    # Fallback: manual AppImage in ~/AppImages without a .desktop entry
     if [ -d "$HOME/AppImages" ]; then
         local appimage
         appimage="$(find "$HOME/AppImages" -maxdepth 2 -type f -iname '*t3*code*.appimage' -executable 2>/dev/null | head -n 1 || true)"
         if [ -n "$appimage" ]; then
+            if [ -z "${T3CODE_HOME:-}" ] && [ -d "$HOME/.t3-desktop" ]; then
+                DESKTOPINTEGRATION=1 T3CODE_HOME="$HOME/.t3-desktop" exec "$appimage" "$@"
+            fi
             DESKTOPINTEGRATION=1 exec "$appimage" "$@"
         fi
-    fi
-
-    # Fallback to installed .desktop entry
-    if command -v gtk-launch >/dev/null 2>&1; then
-        for entry in t3_code_beta com.t3tools.T3Code t3-code; do
-            if [ -f "$HOME/.local/share/applications/${entry}.desktop" ] || [ -f "/usr/share/applications/${entry}.desktop" ]; then
-                exec gtk-launch "$entry" "$@"
-            fi
-        done
     fi
 
     if command -v notify-send >/dev/null 2>&1; then
